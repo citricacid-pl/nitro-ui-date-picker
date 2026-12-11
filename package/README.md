@@ -6,14 +6,14 @@ The API follows [`@react-native-community/datetimepicker`](https://github.com/re
 
 | | Inline calendar | Spinner with a 30-day limit |
 | --- | --- | --- |
-| iOS | <img src="https://raw.githubusercontent.com/citricacid-pl/nitro-ui-date-picker/main/docs/ios-inline.png" width="260" alt="Inline date picker on iOS"> | <img src="https://raw.githubusercontent.com/citricacid-pl/nitro-ui-date-picker/main/docs/ios-spinner.png" width="260" alt="Spinner date picker clamped to its maximum date on iOS"> |
-| Android | <img src="https://raw.githubusercontent.com/citricacid-pl/nitro-ui-date-picker/main/docs/android-inline.png" width="260" alt="Inline date picker on Android"> | <img src="https://raw.githubusercontent.com/citricacid-pl/nitro-ui-date-picker/main/docs/android-spinner.png" width="260" alt="Spinner date picker clamped to its maximum date on Android"> |
+| iOS | <img src="https://github.com/citricacid-pl/nitro-ui-date-picker/raw/main/docs/ios-inline.png" width="260" alt="Inline date picker on iOS"> | <img src="https://github.com/citricacid-pl/nitro-ui-date-picker/raw/main/docs/ios-spinner.png" width="260" alt="Spinner date picker clamped to its maximum date on iOS"> |
+| Android | <img src="https://github.com/citricacid-pl/nitro-ui-date-picker/raw/main/docs/android-inline.png" width="260" alt="Inline date picker on Android"> | <img src="https://github.com/citricacid-pl/nitro-ui-date-picker/raw/main/docs/android-spinner.png" width="260" alt="Spinner date picker clamped to its maximum date on Android"> |
 
 The example app's **Modes** tab shows a time spinner with 15-minute steps between 9 AM and 5 PM, a compact date-and-time picker limited to the next 7 days, a dark compact picker with an orange accent, and a disabled picker:
 
 | iOS | Android |
 | --- | --- |
-| <img src="https://raw.githubusercontent.com/citricacid-pl/nitro-ui-date-picker/main/docs/ios-modes.png" width="260" alt="Time, date-and-time, compact and disabled pickers on iOS"> | <img src="https://raw.githubusercontent.com/citricacid-pl/nitro-ui-date-picker/main/docs/android-modes.png" width="260" alt="Time, date-and-time, compact and disabled pickers on Android"> |
+| <img src="https://github.com/citricacid-pl/nitro-ui-date-picker/raw/main/docs/ios-modes.png" width="260" alt="Time, date-and-time, compact and disabled pickers on iOS"> | <img src="https://github.com/citricacid-pl/nitro-ui-date-picker/raw/main/docs/android-modes.png" width="260" alt="Time, date-and-time, compact and disabled pickers on Android"> |
 
 ## Platform status
 
