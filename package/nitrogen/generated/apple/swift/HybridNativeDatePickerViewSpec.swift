@@ -21,6 +21,10 @@ public protocol HybridNativeDatePickerViewSpec_protocol: HybridNativeDatePickerV
   var maximumDate: Double? { get set }
   var locale: String? { get set }
   var minuteInterval: Double { get set }
+  var disabled: Bool { get set }
+  var is24Hour: Bool? { get set }
+  var themeVariant: DatePickerThemeVariant? { get set }
+  var accentColor: Double? { get set }
 
   // Methods
   func addOnValueChangedListener(listener: any Callback<(/* value */ Double), Void>) throws -> ListenerSubscription

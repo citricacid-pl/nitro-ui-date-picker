@@ -70,6 +70,14 @@ namespace margelo::nitro::datepicker {
     void setLocale(const swift::Optional<swift::String>& locale);
     double getMinuteInterval();
     void setMinuteInterval(double minuteInterval);
+    bool getDisabled();
+    void setDisabled(bool disabled);
+    swift::Optional<bool> getIs24Hour();
+    void setIs24Hour(const swift::Optional<bool>& is24Hour);
+    swift::Optional<::NitroDatePicker::DatePickerThemeVariant> getThemeVariant();
+    void setThemeVariant(const swift::Optional<::NitroDatePicker::DatePickerThemeVariant>& themeVariant);
+    swift::Optional<double> getAccentColor();
+    void setAccentColor(const swift::Optional<double>& accentColor);
     // Methods
     ::NitroDatePicker::ListenerSubscription addOnValueChangedListener(const Callback<void(double)>& listener);
     // Constructor

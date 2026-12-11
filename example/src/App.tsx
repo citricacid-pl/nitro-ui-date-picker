@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { DatePicker } from 'nitro-ui-date-picker'
 import { Platform } from 'nitro-ui-core'
 import { isLiquidGlassSupported, LiquidGlassView } from 'nitro-ui-glass'
 import { Linking } from 'nitro-links'
 import { createBottomTabNavigator, NavigationContainer } from 'nitro-ui-navigation'
-import { Image, TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
+import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, Text, useColorScheme, useSafeAreaInsets, View } from 'nitro-ui-renderer'
+import clockIcon from './assets/icons/clock.svg'
 import exploreIcon from './assets/icons/explore.svg'
 import homeIcon from './assets/icons/home.svg'
 import logo from './assets/logo.svg'
@@ -77,12 +78,101 @@ function ExploreScreen() {
   )
 }
 
+const HOUR = 60 * 60 * 1000
+const timeFormat: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' }
+
+function Section({ title, value, children }: { title: string; value: string; children: ReactNode }) {
+  const colorScheme = useColorScheme()
+  return (
+    <View layout={{ alignItems: 'center', alignSelf: 'stretch', marginBottom: 28 }}>
+      <Text fontSize={17} color={colorScheme === 'dark' ? 'white' : 'black'} numberOfLines={1} iosRenderer="core-text">{title}</Text>
+      {children}
+      <Text color={0x666666ff} layout={{ marginTop: 8 }} numberOfLines={1} iosRenderer="core-text">{value}</Text>
+    </View>
+  )
+}
+
+function ModesScreen() {
+  // The content pads for the safe area itself (Dynamic Island or status bar, tab bar), so it scrolls under neither.
+  const insets = useSafeAreaInsets()
+  const [limits] = useState(() => {
+    const opening = new Date()
+    opening.setHours(9, 0, 0, 0)
+    const now = new Date()
+    now.setSeconds(0, 0)
+    return { opening, closing: new Date(opening.getTime() + 8 * HOUR), now, weekLater: new Date(now.getTime() + 7 * DAY) }
+  })
+  const [time, setTime] = useState(() => new Date(limits.opening.getTime() + 1.5 * HOUR))
+  const [moment, setMoment] = useState(() => new Date(limits.now.getTime() + DAY))
+  const [date, setDate] = useState(() => new Date())
+  const [locked] = useState(() => new Date())
+  return (
+    <ScrollView layout={{ alignSelf: 'stretch' }} contentInsetAdjustmentBehavior="never">
+      <ScrollViewContent
+        layout={{
+          alignItems: 'center',
+          paddingTop: insets.top + 16,
+          paddingBottom: insets.bottom + 16,
+          paddingLeft: insets.left + 16,
+          paddingRight: insets.right + 16,
+        }}
+      >
+        <Section title="Time, 15-minute steps, 9 AM–5 PM" value={`Time: ${time.toLocaleTimeString('en-US', timeFormat)}`}>
+          <DatePicker
+            value={time}
+            onChange={setTime}
+            mode="time"
+            display="spinner"
+            minuteInterval={15}
+            minimumDate={limits.opening}
+            maximumDate={limits.closing}
+            locale="en-US"
+            layout={{ marginTop: 8, alignSelf: 'stretch' }}
+          />
+        </Section>
+        <Section
+          title="Date and time, compact, next 7 days"
+          value={`Pickup: ${moment.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`}
+        >
+          <DatePicker
+            value={moment}
+            onChange={setMoment}
+            mode="datetime"
+            display="compact"
+            minimumDate={limits.now}
+            maximumDate={limits.weekLater}
+            is24Hour
+            locale="en-US"
+            layout={{ marginTop: 8 }}
+          />
+        </Section>
+        <Section title="Compact date, dark, orange accent" value={`Date: ${date.toLocaleDateString('en-US')}`}>
+          <DatePicker
+            value={date}
+            onChange={setDate}
+            mode="date"
+            display="compact"
+            themeVariant="dark"
+            accentColor="orange"
+            locale="en-US"
+            layout={{ marginTop: 8 }}
+          />
+        </Section>
+        <Section title="Disabled" value="Taps do nothing">
+          <DatePicker value={locked} mode="date" display="compact" disabled locale="en-US" layout={{ marginTop: 8 }} />
+        </Section>
+      </ScrollViewContent>
+    </ScrollView>
+  )
+}
+
 export function App() {
   return (
     <NavigationContainer>
       <Tab.Navigator>
         <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
         <Tab.Screen name="Explore" component={ExploreScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'safari' }, android: exploreIcon }) }} />
+        <Tab.Screen name="Modes" component={ModesScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'clock' }, android: clockIcon }) }} />
       </Tab.Navigator>
     </NavigationContainer>
   )

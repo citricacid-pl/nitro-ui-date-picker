@@ -198,6 +198,42 @@ public final class HybridNativeDatePickerViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.minuteInterval = minuteInterval
   }
 
+  public final func getDisabled() -> Bool {
+    let value = __implementation.disabled
+    return value
+  }
+
+  public final func setDisabled(disabled: Bool) -> Void {
+    __implementation.disabled = disabled
+  }
+
+  public final func getIs24Hour() -> Bool? {
+    let value = __implementation.is24Hour
+    return value
+  }
+
+  public final func setIs24Hour(is24Hour: Bool?) -> Void {
+    __implementation.is24Hour = is24Hour
+  }
+
+  public final func getThemeVariant() -> DatePickerThemeVariant? {
+    let value = __implementation.themeVariant
+    return value
+  }
+
+  public final func setThemeVariant(themeVariant: DatePickerThemeVariant?) -> Void {
+    __implementation.themeVariant = themeVariant
+  }
+
+  public final func getAccentColor() -> Double? {
+    let value = __implementation.accentColor
+    return value
+  }
+
+  public final func setAccentColor(accentColor: Double?) -> Void {
+    __implementation.accentColor = accentColor
+  }
+
   // Methods
 
   public final func addOnValueChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {

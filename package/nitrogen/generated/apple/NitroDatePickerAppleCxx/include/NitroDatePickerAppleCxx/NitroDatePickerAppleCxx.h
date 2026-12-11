@@ -43,6 +43,8 @@ namespace NitroDatePicker { class DatePickerMode; }
 // Forward declaration of `DatePickerDisplay` to properly resolve imports.
 namespace NitroDatePicker { class DatePickerDisplay; }
 namespace swift { class String; }
+// Forward declaration of `DatePickerThemeVariant` to properly resolve imports.
+namespace NitroDatePicker { class DatePickerThemeVariant; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace NitroDatePicker { class ListenerSubscription; }
 #include <NitroModules/HybridObject.hpp>

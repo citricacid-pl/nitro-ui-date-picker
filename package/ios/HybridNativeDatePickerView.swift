@@ -89,6 +89,34 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
     }
   }
 
+  var disabled: Bool = false {
+    didSet { view.isEnabled = !disabled }
+  }
+
+  /// Android only. UIDatePicker takes the clock format from the locale.
+  var is24Hour: Bool?
+
+  var themeVariant: DatePickerThemeVariant? {
+    didSet {
+      switch themeVariant {
+      case .light: view.overrideUserInterfaceStyle = .light
+      case .dark: view.overrideUserInterfaceStyle = .dark
+      case nil: view.overrideUserInterfaceStyle = .unspecified
+      }
+    }
+  }
+
+  var accentColor: Double? {
+    didSet { view.tintColor = accentColor.map(Self.color(rgba:)) }
+  }
+
+  /// Unpacks an unsigned 32-bit 0xRRGGBBAA sRGB number.
+  private static func color(rgba: Double) -> UIColor {
+    let value = UInt32(truncatingIfNeeded: Int64(rgba))
+    func channel(_ shift: UInt32) -> CGFloat { CGFloat((value >> shift) & 0xFF) / 255 }
+    return UIColor(red: channel(24), green: channel(16), blue: channel(8), alpha: channel(0))
+  }
+
   // MARK: Events
 
   func addOnValueChangedListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {

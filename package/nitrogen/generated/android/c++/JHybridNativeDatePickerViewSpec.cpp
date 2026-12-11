@@ -14,6 +14,7 @@
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroDatePicker/private/JDatePickerThemeVariant.hpp>
 #include <NitroDatePicker/private/JListenerSubscription.hpp>
 #include <NitroDatePicker/private/JCallback_void_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -39,6 +40,10 @@ namespace margelo::nitro::datepicker {
       clazz.registerHybridProperty("maximumDate", &JHybridNativeDatePickerViewSpec::getMaximumDate, &JHybridNativeDatePickerViewSpec::setMaximumDate);
       clazz.registerHybridProperty("locale", &JHybridNativeDatePickerViewSpec::getLocale, &JHybridNativeDatePickerViewSpec::setLocale);
       clazz.registerHybridProperty("minuteInterval", &JHybridNativeDatePickerViewSpec::getMinuteInterval, &JHybridNativeDatePickerViewSpec::setMinuteInterval);
+      clazz.registerHybridProperty("disabled", &JHybridNativeDatePickerViewSpec::getDisabled, &JHybridNativeDatePickerViewSpec::setDisabled);
+      clazz.registerHybridProperty("is24Hour", &JHybridNativeDatePickerViewSpec::getIs24Hour, &JHybridNativeDatePickerViewSpec::setIs24Hour);
+      clazz.registerHybridProperty("themeVariant", &JHybridNativeDatePickerViewSpec::getThemeVariant, &JHybridNativeDatePickerViewSpec::setThemeVariant);
+      clazz.registerHybridProperty("accentColor", &JHybridNativeDatePickerViewSpec::getAccentColor, &JHybridNativeDatePickerViewSpec::setAccentColor);
       clazz.registerHybridMethod("addOnValueChangedListener", &JHybridNativeDatePickerViewSpec::addOnValueChangedListener);
       clazz.registerHybridConstructor(&JHybridNativeDatePickerViewSpec::constructor);
     });
@@ -141,6 +146,42 @@ namespace margelo::nitro::datepicker {
   void JHybridNativeDatePickerViewSpec::setMinuteInterval(jdouble minuteInterval) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* minuteInterval */)>("setMinuteInterval");
     __method(_javaPart, CxxPart::getClass(), minuteInterval);
+  }
+  jboolean JHybridNativeDatePickerViewSpec::getDisabled() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getDisabled");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setDisabled(jboolean disabled) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* disabled */)>("setDisabled");
+    __method(_javaPart, CxxPart::getClass(), disabled);
+  }
+  jni::local_ref<JOptional<jni::JBoolean>> JHybridNativeDatePickerViewSpec::getIs24Hour() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JBoolean>>()>("is24Hour");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setIs24Hour(const jni::local_ref<JOptional<jni::JBoolean>>& is24Hour) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JBoolean>> /* is24Hour */)>("set24Hour");
+    __method(_javaPart, CxxPart::getClass(), is24Hour);
+  }
+  jni::local_ref<JOptional<JDatePickerThemeVariant>> JHybridNativeDatePickerViewSpec::getThemeVariant() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JDatePickerThemeVariant>>()>("getThemeVariant");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setThemeVariant(const jni::local_ref<JOptional<JDatePickerThemeVariant>>& themeVariant) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JDatePickerThemeVariant>> /* themeVariant */)>("setThemeVariant");
+    __method(_javaPart, CxxPart::getClass(), themeVariant);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridNativeDatePickerViewSpec::getAccentColor() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getAccentColor");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setAccentColor(const jni::local_ref<JOptional<jni::JDouble>>& accentColor) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* accentColor */)>("setAccentColor");
+    __method(_javaPart, CxxPart::getClass(), accentColor);
   }
 
   // Methods

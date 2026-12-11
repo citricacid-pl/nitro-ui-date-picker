@@ -3,14 +3,17 @@ package com.margelo.nitro.datepicker
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.view.ContextThemeWrapper
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.DatePicker
 import android.widget.LinearLayout
+import android.widget.NumberPicker
 import android.widget.TimePicker
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
@@ -32,9 +35,8 @@ import android.text.format.DateFormat as AndroidDateFormat
  *   widgets are created with a Holo theme, whose picker styles use spinners.
  * - `compact`: buttons showing the date and time that open `DatePickerDialog` and `TimePickerDialog`.
  *
- * `datetime` shows the date part above the time part. The widgets are rebuilt when mode, display or locale change.
- *
- * NOT YET TESTED: the Android build needs NDK 29.0.14206865.
+ * `datetime` shows the date part above the time part. The widgets are rebuilt when mode, display, locale, clock format
+ * or theme change.
  */
 class HybridNativeDatePickerView
 private constructor(
@@ -47,6 +49,9 @@ private constructor(
   private var timePicker: TimePicker? = null
   private var dateButton: Button? = null
   private var timeButton: Button? = null
+
+  /** The time spinner's minute wheel when it shows only multiples of [interval]. Its values are then step indexes. */
+  private var steppedMinuteWheel: NumberPicker? = null
 
   /** Set while values are pushed into the widgets, so their change listeners do not emit events. */
   private var isApplying = false
@@ -96,21 +101,44 @@ private constructor(
       rebuild()
     }
 
-  /** Stored for API parity with iOS. The framework TimePicker has no public minute interval. */
   override var minuteInterval: Double = 1.0
+    set(value) {
+      if (field == value) return
+      field = value
+      rebuild()
+    }
+
+  override var disabled: Boolean = false
+    set(value) {
+      field = value
+      applyEnabled()
+    }
+
+  override var is24Hour: Boolean? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      rebuild()
+    }
+
+  override var themeVariant: DatePickerThemeVariant? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      rebuild()
+    }
+
+  /** iOS only. Android pickers take their accent color from the app theme. */
+  override var accentColor: Double? = null
 
   // endregion
 
   // Declared after the properties: Kotlin runs initializers in order, and rebuild() reads them.
   init {
-    android.util.Log.w("DPDEBUG", "init")
-    try {
     nativeState.bind(this)
     // The calendar can only be measured and laid out once it is in a window (see PickerContainer).
     container.onAttached = { nativeState.invalidateLayout() }
     rebuild()
-    } catch (e: Throwable) { android.util.Log.e("DPDEBUG", "init failed", e); throw e }
-    android.util.Log.w("DPDEBUG", "init done children=${container.childCount}")
   }
 
   // region Events
@@ -134,7 +162,10 @@ private constructor(
   private fun onTimePicked(hour: Int, minute: Int) {
     if (isApplying) return
     calendar.set(Calendar.HOUR_OF_DAY, hour)
-    calendar.set(Calendar.MINUTE, minute)
+    // The stepped spinner reports step indexes. Other pickers show every minute, so round to the nearest step.
+    val stepped = if (steppedMinuteWheel != null) minute * interval else roundToStep(minute)
+    calendar.set(Calendar.MINUTE, 0)
+    calendar.add(Calendar.MINUTE, stepped)
     calendar.set(Calendar.SECOND, 0)
     calendar.set(Calendar.MILLISECOND, 0)
     commitUserChange()
@@ -157,14 +188,29 @@ private constructor(
   private val showsDate: Boolean get() = mode != DatePickerMode.TIME
   private val showsTime: Boolean get() = mode != DatePickerMode.DATE
 
+  /** [minuteInterval] if it is valid (1–30 and a divisor of 60, as on iOS), otherwise 1. */
+  private val interval: Int
+    get() {
+      val step = minuteInterval.toInt()
+      return if (step in 1..30 && 60 % step == 0) step else 1
+    }
+
+  /** Rounds to the nearest step. 60 is possible and rolls over to the next hour when added to the calendar. */
+  private fun roundToStep(minute: Int): Int = Math.round(minute.toFloat() / interval) * interval
+
+  private fun uses24Hour(context: Context): Boolean = is24Hour ?: AndroidDateFormat.is24HourFormat(context)
+
   private fun rebuild() {
     container.removeAllViews()
     datePicker = null
     timePicker = null
     dateButton = null
     timeButton = null
+    steppedMinuteWheel = null
 
     val context = pickerContext(AndroidHost.context, spinner = display == DatePickerDisplay.SPINNER)
+    // Compact shows the date and time buttons side by side, the embedded pickers are stacked.
+    container.orientation = if (display == DatePickerDisplay.COMPACT) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
     if (display == DatePickerDisplay.COMPACT) {
       if (showsDate) {
         dateButton = Button(context).also { button ->
@@ -175,7 +221,9 @@ private constructor(
       if (showsTime) {
         timeButton = Button(context).also { button ->
           button.setOnClickListener { openTimeDialog() }
-          container.addView(button, wrapContent())
+          val params = wrapContent()
+          if (showsDate) params.marginStart = (8 * context.resources.displayMetrics.density).toInt()
+          container.addView(button, params)
         }
       }
     } else {
@@ -193,13 +241,15 @@ private constructor(
       }
       if (showsTime) {
         timePicker = TimePicker(context).also { picker ->
-          picker.setIs24HourView(AndroidDateFormat.is24HourFormat(context))
+          picker.setIs24HourView(uses24Hour(context))
+          if (display == DatePickerDisplay.SPINNER && interval > 1) steppedMinuteWheel = stepMinuteWheel(picker)
           picker.setOnTimeChangedListener { _, hour, minute -> onTimePicked(hour, minute) }
           container.addView(picker, wrapContent())
         }
       }
     }
     applyLimits()
+    applyEnabled()
     syncWidgets()
     // Called from prop setters, where marking the node dirty is enough: layout runs at the end of the update.
     nativeState.layoutNode.markDirty()
@@ -214,13 +264,38 @@ private constructor(
     minimumDate?.let { picker.minDate = it.toLong() }
   }
 
+  /**
+   * Makes the spinner's minute wheel show only multiples of [interval]. The framework has no API for it, so this
+   * finds the wheel by the platform's view id. Returns null if the wheel is not found; minutes are then rounded.
+   */
+  private fun stepMinuteWheel(picker: TimePicker): NumberPicker? {
+    val id = picker.resources.getIdentifier("minute", "id", "android")
+    val wheel = (if (id != 0) picker.findViewById<View>(id) else null) as? NumberPicker ?: return null
+    val steps = 60 / interval
+    wheel.displayedValues = null
+    wheel.minValue = 0
+    wheel.maxValue = steps - 1
+    wheel.displayedValues = Array(steps) { String.format(resolvedLocale(), "%02d", it * interval) }
+    wheel.wrapSelectorWheel = true
+    return wheel
+  }
+
+  private fun applyEnabled() {
+    val enabled = !disabled
+    datePicker?.isEnabled = enabled
+    timePicker?.isEnabled = enabled
+    dateButton?.isEnabled = enabled
+    timeButton?.isEnabled = enabled
+  }
+
   private fun syncWidgets() {
     isApplying = true
     try {
       datePicker?.updateDate(calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH])
       timePicker?.let { picker ->
         picker.hour = calendar[Calendar.HOUR_OF_DAY]
-        picker.minute = calendar[Calendar.MINUTE]
+        val minute = calendar[Calendar.MINUTE]
+        picker.minute = if (steppedMinuteWheel != null) minute / interval else minute
       }
       val locale = resolvedLocale()
       var textChanged = false
@@ -232,7 +307,7 @@ private constructor(
         }
       }
       timeButton?.let { button ->
-        val text = DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(calendar.time)
+        val text = timeFormat(locale).format(calendar.time)
         if (button.text.toString() != text) {
           button.text = text
           textChanged = true
@@ -245,11 +320,48 @@ private constructor(
     }
   }
 
+  /** The locale's short time format, with the clock [is24Hour] asks for. */
+  private fun timeFormat(locale: Locale): DateFormat {
+    val clock = is24Hour ?: return DateFormat.getTimeInstance(DateFormat.SHORT, locale)
+    return java.text.SimpleDateFormat(AndroidDateFormat.getBestDateTimePattern(locale, if (clock) "Hm" else "hm"), locale)
+  }
+
+  /**
+   * A context for the platform dialogs, isolated from the app's AppCompat / Material Components setup: the app
+   * theme's dialog overlays lack attributes the framework time picker needs (inflating it throws), and the activity's
+   * layout inflater would swap the dialog buttons for Material buttons with unreadable colors.
+   */
+  private fun dialogContext(): Context {
+    val activity = AndroidHost.activity
+    val dark = isDark(activity)
+    val themed =
+      ContextThemeWrapper(
+        FrameworkInflaterContext(activity),
+        if (dark) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light,
+      )
+    locale?.let { tag ->
+      val configuration = Configuration()
+      configuration.setLocale(Locale.forLanguageTag(tag))
+      themed.applyOverrideConfiguration(configuration)
+    }
+    return themed
+  }
+
+  private fun dialogTheme(context: Context): Int =
+    if (isDark(context)) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+
+  private fun isDark(context: Context): Boolean {
+    val nightMode =
+      (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    return themeVariant?.let { it == DatePickerThemeVariant.DARK } ?: nightMode
+  }
+
   private fun openDateDialog() {
-    val context = pickerContext(AndroidHost.activity, spinner = false)
+    val context = dialogContext()
     val dialog =
       DatePickerDialog(
         context,
+        dialogTheme(context),
         { _, year, month, day -> onDatePicked(year, month, day) },
         calendar[Calendar.YEAR],
         calendar[Calendar.MONTH],
@@ -261,23 +373,33 @@ private constructor(
   }
 
   private fun openTimeDialog() {
-    val context = pickerContext(AndroidHost.activity, spinner = false)
+    val context = dialogContext()
     TimePickerDialog(
       context,
+      dialogTheme(context),
       { _, hour, minute -> onTimePicked(hour, minute) },
       calendar[Calendar.HOUR_OF_DAY],
       calendar[Calendar.MINUTE],
-      AndroidDateFormat.is24HourFormat(context),
+      uses24Hour(context),
     ).show()
   }
 
   private fun resolvedLocale(): Locale = locale?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
 
-  /** A context with the requested locale and, for spinners, a theme whose picker styles use spinner mode. */
+  /**
+   * A context with the requested locale and theme. Spinners use a Holo theme, whose picker styles use spinner mode.
+   * [themeVariant] picks the device default light or dark theme. Without it the app's theme applies, and spinners
+   * follow the system's dark mode.
+   */
+  @Suppress("DEPRECATION")
   private fun pickerContext(base: Context, spinner: Boolean): Context {
+    val dark = isDark(base)
     val themed =
-      if (spinner) ContextThemeWrapper(base, android.R.style.Theme_Holo_Light_NoActionBar)
-      else ContextThemeWrapper(base, base.theme)
+      when {
+        spinner -> ContextThemeWrapper(base, if (dark) android.R.style.Theme_Holo_NoActionBar else android.R.style.Theme_Holo_Light_NoActionBar)
+        themeVariant == null -> ContextThemeWrapper(base, base.theme)
+        else -> ContextThemeWrapper(base, if (dark) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light)
+      }
     locale?.let { tag ->
       val configuration = Configuration()
       configuration.setLocale(Locale.forLanguageTag(tag))
@@ -306,16 +428,13 @@ private constructor(
     /** Measures the widgets with Android's own measure pass, converted between points and pixels. */
     private fun measure(view: View): LayoutNode.Measure =
       LayoutNode.Measure { width, widthMode, height, heightMode ->
-        try {
         val metrics = view.resources.displayMetrics
         val density = metrics.density
         view.measure(
           measureSpec(width, widthMode, density, metrics.widthPixels),
           measureSpec(height, heightMode, density, metrics.heightPixels),
         )
-        android.util.Log.w("DPDEBUG", "measure in=$width/$widthMode x $height/$heightMode out=${view.measuredWidth / density} x ${view.measuredHeight / density}")
         LayoutNode.measuredSize(view.measuredWidth / density, view.measuredHeight / density)
-        } catch (e: Throwable) { android.util.Log.e("DPDEBUG", "measure failed", e); throw e }
       }
 
     /**
@@ -352,5 +471,15 @@ internal class PickerContainer(context: Context) : LinearLayout(context) {
     super.onAttachedToWindow()
     onAttached?.invoke()
     requestLayout()
+  }
+}
+
+/** Hands out a plain framework layout inflater instead of the activity's, which AppCompat has hooked. */
+private class FrameworkInflaterContext(base: Context) : ContextWrapper(base) {
+  private var inflater: LayoutInflater? = null
+
+  override fun getSystemService(name: String): Any? {
+    if (name != Context.LAYOUT_INFLATER_SERVICE) return super.getSystemService(name)
+    return inflater ?: LayoutInflater.from(baseContext.applicationContext).cloneInContext(this).also { inflater = it }
   }
 }

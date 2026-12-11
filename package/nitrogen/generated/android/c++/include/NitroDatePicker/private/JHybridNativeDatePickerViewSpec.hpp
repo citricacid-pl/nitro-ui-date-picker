@@ -20,6 +20,7 @@
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroDatePicker/private/JDatePickerThemeVariant.hpp>
 #include <NitroDatePicker/private/JListenerSubscription.hpp>
 #include <NitroDatePicker/private/JCallback_void_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -88,6 +89,14 @@ namespace margelo::nitro::datepicker {
     void setLocale(const jni::local_ref<JOptional<jni::JString>>& locale);
     jdouble getMinuteInterval();
     void setMinuteInterval(jdouble minuteInterval);
+    jboolean getDisabled();
+    void setDisabled(jboolean disabled);
+    jni::local_ref<JOptional<jni::JBoolean>> getIs24Hour();
+    void setIs24Hour(const jni::local_ref<JOptional<jni::JBoolean>>& is24Hour);
+    jni::local_ref<JOptional<JDatePickerThemeVariant>> getThemeVariant();
+    void setThemeVariant(const jni::local_ref<JOptional<JDatePickerThemeVariant>>& themeVariant);
+    jni::local_ref<JOptional<jni::JDouble>> getAccentColor();
+    void setAccentColor(const jni::local_ref<JOptional<jni::JDouble>>& accentColor);
 
   public:
     // Methods

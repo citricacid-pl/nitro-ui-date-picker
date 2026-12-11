@@ -71,6 +71,30 @@ abstract class HybridNativeDatePickerViewSpec: com.margelo.nitro.renderer.Hybrid
   @set:Keep
   abstract var minuteInterval: Double
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var disabled: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var is24Hour: Boolean?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var themeVariant: DatePickerThemeVariant?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var accentColor: Double?
+
   // Methods
   @DoNotStrip
   @Keep

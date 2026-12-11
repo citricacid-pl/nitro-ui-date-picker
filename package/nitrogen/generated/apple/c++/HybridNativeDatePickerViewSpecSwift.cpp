@@ -74,6 +74,38 @@ namespace margelo::nitro::datepicker {
     return _swiftPart.setMinuteInterval(minuteInterval);
   }
 
+  bool HybridNativeDatePickerViewSpecSwift::getDisabled() {
+    return _swiftPart.getDisabled();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setDisabled(bool disabled) {
+    return _swiftPart.setDisabled(disabled);
+  }
+
+  swift::Optional<bool> HybridNativeDatePickerViewSpecSwift::getIs24Hour() {
+    return _swiftPart.getIs24Hour();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setIs24Hour(const swift::Optional<bool>& is24Hour) {
+    return _swiftPart.setIs24Hour(is24Hour);
+  }
+
+  swift::Optional<::NitroDatePicker::DatePickerThemeVariant> HybridNativeDatePickerViewSpecSwift::getThemeVariant() {
+    return _swiftPart.getThemeVariant();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setThemeVariant(const swift::Optional<::NitroDatePicker::DatePickerThemeVariant>& themeVariant) {
+    return _swiftPart.setThemeVariant(themeVariant);
+  }
+
+  swift::Optional<double> HybridNativeDatePickerViewSpecSwift::getAccentColor() {
+    return _swiftPart.getAccentColor();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setAccentColor(const swift::Optional<double>& accentColor) {
+    return _swiftPart.setAccentColor(accentColor);
+  }
+
   // Methods
 
   ::NitroDatePicker::ListenerSubscription HybridNativeDatePickerViewSpecSwift::addOnValueChangedListener(const Callback<void(double)>& listener) {
@@ -107,6 +139,10 @@ namespace margelo::nitro::datepicker {
       clazz.registerHybridProperty("maximumDate", &HybridNativeDatePickerViewSpecSwift::getMaximumDate, &HybridNativeDatePickerViewSpecSwift::setMaximumDate);
       clazz.registerHybridProperty("locale", &HybridNativeDatePickerViewSpecSwift::getLocale, &HybridNativeDatePickerViewSpecSwift::setLocale);
       clazz.registerHybridProperty("minuteInterval", &HybridNativeDatePickerViewSpecSwift::getMinuteInterval, &HybridNativeDatePickerViewSpecSwift::setMinuteInterval);
+      clazz.registerHybridProperty("disabled", &HybridNativeDatePickerViewSpecSwift::getDisabled, &HybridNativeDatePickerViewSpecSwift::setDisabled);
+      clazz.registerHybridProperty("is24Hour", &HybridNativeDatePickerViewSpecSwift::getIs24Hour, &HybridNativeDatePickerViewSpecSwift::setIs24Hour);
+      clazz.registerHybridProperty("themeVariant", &HybridNativeDatePickerViewSpecSwift::getThemeVariant, &HybridNativeDatePickerViewSpecSwift::setThemeVariant);
+      clazz.registerHybridProperty("accentColor", &HybridNativeDatePickerViewSpecSwift::getAccentColor, &HybridNativeDatePickerViewSpecSwift::setAccentColor);
       clazz.registerHybridMethod("addOnValueChangedListener", &HybridNativeDatePickerViewSpecSwift::addOnValueChangedListener);
       clazz.registerHybridConstructor(&HybridNativeDatePickerViewSpecSwift::constructor);
     });

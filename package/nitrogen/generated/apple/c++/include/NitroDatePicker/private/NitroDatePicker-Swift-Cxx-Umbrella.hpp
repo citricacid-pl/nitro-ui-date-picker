@@ -45,4 +45,5 @@
 #include <NitroDatePicker/private/DatePickerDisplay-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <NitroDatePicker/private/DatePickerThemeVariant-Swift.hpp>
 #include <NitroDatePicker/private/ListenerSubscription-Swift.hpp>

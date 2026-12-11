@@ -2,7 +2,19 @@
   "name": "nitro-ui-date-picker",
   "version": "0.1.0",
   "description": "Native date and time picker for NitroUI: UIDatePicker on iOS, platform pickers on Android.",
-  "keywords": ["nitro-ui", "nitroui", "nitro", "nitro-modules", "date-picker", "datepicker", "time-picker", "datetimepicker", "calendar", "ios", "android"],
+  "keywords": [
+    "nitro-ui",
+    "nitroui",
+    "nitro",
+    "nitro-modules",
+    "date-picker",
+    "datepicker",
+    "time-picker",
+    "datetimepicker",
+    "calendar",
+    "ios",
+    "android"
+  ],
   "homepage": "https://github.com/citricacid-pl/nitro-ui-date-picker#readme",
   "bugs": {
     "url": "https://github.com/citricacid-pl/nitro-ui-date-picker/issues"
@@ -35,7 +47,8 @@
     "nitro.json",
     "Package.swift",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "peerDependencies": {
     "nitro-core": ">=1.0.0-alpha.0 <2.0.0",

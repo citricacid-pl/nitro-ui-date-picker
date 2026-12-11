@@ -1,7 +1,8 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
-import { registerView, viewPropsSetters, type SharedViewProps } from 'nitro-ui-renderer'
+import { processColor, registerView, viewPropsSetters, type ColorValue, type SharedViewProps } from 'nitro-ui-renderer'
 import type { DatePickerDisplay } from './specs/DatePickerDisplay'
 import type { DatePickerMode } from './specs/DatePickerMode'
+import type { DatePickerThemeVariant } from './specs/DatePickerThemeVariant'
 import { NativeDatePickerView } from './specs/NativeDatePickerView.nitro'
 
 type HostProps = Omit<SharedViewProps, 'children'> & {
@@ -12,6 +13,10 @@ type HostProps = Omit<SharedViewProps, 'children'> & {
   maximumDate?: number
   locale?: string
   minuteInterval?: number
+  disabled?: boolean
+  is24Hour?: boolean
+  themeVariant?: DatePickerThemeVariant
+  accentColor?: number
 }
 
 declare module 'nitro-ui-renderer' {
@@ -29,6 +34,10 @@ const DatePickerHost = registerView('NitroDatePicker', () => new NativeDatePicke
   maximumDate: (view, date) => { view.maximumDate = date },
   locale: (view, locale) => { view.locale = locale },
   minuteInterval: (view, interval) => { view.minuteInterval = interval ?? 1 },
+  disabled: (view, disabled) => { view.disabled = disabled ?? false },
+  is24Hour: (view, is24Hour) => { view.is24Hour = is24Hour },
+  themeVariant: (view, variant) => { view.themeVariant = variant },
+  accentColor: (view, color) => { view.accentColor = color },
 })
 
 /** Props for {@link DatePicker}, modeled on `@react-native-community/datetimepicker`. */
@@ -45,13 +54,24 @@ export interface DatePickerProps extends Omit<SharedViewProps, 'children'> {
   maximumDate?: Date
   /** A BCP 47 identifier such as `pl-PL`. Defaults to the device locale. */
   locale?: string
-  /** Step of the minute wheel, 1–30 and a divisor of 60. Defaults to 1. */
+  /**
+   * Step of the minutes, 1–30 and a divisor of 60. Defaults to 1. On Android the spinner shows only these minutes,
+   * and minutes picked on the clock are rounded to the nearest step.
+   */
   minuteInterval?: number
+  /** Blocks user interaction. Defaults to `false`. */
+  disabled?: boolean
+  /** Android only: 24-hour clock in the time picker. Defaults to the device setting. iOS follows the locale. */
+  is24Hour?: boolean
+  /** Forces a light or dark picker. Defaults to the app's appearance. */
+  themeVariant?: DatePickerThemeVariant
+  /** iOS only: tint of the selection and controls. On Android the app theme's accent color applies. */
+  accentColor?: ColorValue
 }
 
-/** A native date and time picker. On Android it is a placeholder for now. */
+/** A native date and time picker. */
 export function DatePicker(props: DatePickerProps) {
-  const { value, onChange, minimumDate, maximumDate, ...rest } = props
+  const { value, onChange, minimumDate, maximumDate, accentColor, ...rest } = props
   const committedProps = useRef(props)
 
   useLayoutEffect(() => {
@@ -75,6 +95,7 @@ export function DatePicker(props: DatePickerProps) {
       value={value.getTime()}
       minimumDate={minimumDate?.getTime()}
       maximumDate={maximumDate?.getTime()}
+      accentColor={accentColor === undefined ? undefined : processColor(accentColor)}
     />
   )
 }
