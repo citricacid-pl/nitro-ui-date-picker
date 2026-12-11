@@ -4,16 +4,17 @@ A native date and time picker for [NitroUI](https://nitro-ui.com) apps: `UIDateP
 
 The API follows [`@react-native-community/datetimepicker`](https://github.com/react-native-datetimepicker/datetimepicker), so porting an existing React Native or Expo screen takes few changes. It's the community answer to [margelo/nitro-ui#1291](https://github.com/margelo/nitro-ui/issues/1291).
 
-| Inline calendar (iOS) | Spinner with a 30-day limit (iOS) |
-| --- | --- |
-| <img src="docs/home-inline.png" width="280" alt="Inline date picker on iOS"> | <img src="docs/explore-spinner-max.png" width="280" alt="Spinner date picker clamped to its maximum date on iOS"> |
+| | Inline calendar | Spinner with a 30-day limit |
+| --- | --- | --- |
+| iOS | <img src="docs/ios-inline.png" width="260" alt="Inline date picker on iOS"> | <img src="docs/ios-spinner.png" width="260" alt="Spinner date picker clamped to its maximum date on iOS"> |
+| Android | <img src="docs/android-inline.png" width="260" alt="Inline date picker on Android"> | <img src="docs/android-spinner.png" width="260" alt="Spinner date picker clamped to its maximum date on Android"> |
 
 ## Platform status
 
 | Platform | Status |
 | --- | --- |
 | iOS 16+ | ✅ Works: inline, compact, spinner (wheels) and the default style, all three modes, limits, locale, change events. |
-| Android | 🚧 Implemented but **not yet built or tested**. The code is written; it still needs a build with NDK 29.0.14206865 and checks on a device. |
+| Android 8+ | ✅ Inline calendar and spinner in `date` mode tested on an Android 17 emulator: limits, locale, change events. 🚧 `compact` and the `time` / `datetime` modes are built but not yet checked on a device. |
 
 ## Installation
 
@@ -45,7 +46,7 @@ export function DeliveryDate() {
         mode="date"
         display="inline"
         minimumDate={new Date()}
-        locale="pl-PL"
+        locale="en-US"
         layout={{ alignSelf: 'stretch' }}
       />
       <Text>{date.toDateString()}</Text>
@@ -81,7 +82,7 @@ Not yet supported from the RN API: `timeZoneOffsetInMinutes` / `timeZoneName`, `
 | `inline` | `.inline` |
 | `spinner` | `.wheels` |
 
-### Android display styles (untested)
+### Android display styles
 
 | `display` | Android widget |
 | --- | --- |
@@ -115,7 +116,7 @@ After changing the spec in `package/src/specs/`, run `bun run specs` in `package
 
 ## Roadmap
 
-- Build and test Android (needs NDK 29.0.14206865); consider `MaterialDatePicker` for `compact`.
+- Check `compact` and the `time` / `datetime` modes on Android; consider `MaterialDatePicker` for `compact`.
 - `countdown` mode, time zones, colors, `disabled`.
 - Publish to npm.
 

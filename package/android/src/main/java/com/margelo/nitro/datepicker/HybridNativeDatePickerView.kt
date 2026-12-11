@@ -38,7 +38,7 @@ import android.text.format.DateFormat as AndroidDateFormat
  */
 class HybridNativeDatePickerView
 private constructor(
-  private val container: LinearLayout,
+  private val container: PickerContainer,
   override val nativeState: ViewState,
 ) : HybridNativeDatePickerViewSpec(), NativeView, ViewOperations by nativeState {
   private val listeners = mutableListOf<Callback<(Double) -> Unit>>()
@@ -103,8 +103,14 @@ private constructor(
 
   // Declared after the properties: Kotlin runs initializers in order, and rebuild() reads them.
   init {
+    android.util.Log.w("DPDEBUG", "init")
+    try {
     nativeState.bind(this)
+    // The calendar can only be measured and laid out once it is in a window (see PickerContainer).
+    container.onAttached = { nativeState.invalidateLayout() }
     rebuild()
+    } catch (e: Throwable) { android.util.Log.e("DPDEBUG", "init failed", e); throw e }
+    android.util.Log.w("DPDEBUG", "init done children=${container.childCount}")
   }
 
   // region Events
@@ -291,7 +297,7 @@ private constructor(
     private val DEFAULT_MAX_DATE = Calendar.getInstance().apply { set(2100, Calendar.DECEMBER, 31, 23, 59, 59) }.timeInMillis
 
     override fun constructor(): HybridNativeDatePickerView {
-      val container = LinearLayout(AndroidHost.context)
+      val container = PickerContainer(AndroidHost.context)
       container.orientation = LinearLayout.VERTICAL
       container.gravity = Gravity.CENTER_HORIZONTAL
       return HybridNativeDatePickerView(container, ViewState(container, measure(container)))
@@ -300,18 +306,51 @@ private constructor(
     /** Measures the widgets with Android's own measure pass, converted between points and pixels. */
     private fun measure(view: View): LayoutNode.Measure =
       LayoutNode.Measure { width, widthMode, height, heightMode ->
-        val density = view.resources.displayMetrics.density
-        view.measure(measureSpec(width, widthMode, density), measureSpec(height, heightMode, density))
+        try {
+        val metrics = view.resources.displayMetrics
+        val density = metrics.density
+        view.measure(
+          measureSpec(width, widthMode, density, metrics.widthPixels),
+          measureSpec(height, heightMode, density, metrics.heightPixels),
+        )
+        android.util.Log.w("DPDEBUG", "measure in=$width/$widthMode x $height/$heightMode out=${view.measuredWidth / density} x ${view.measuredHeight / density}")
         LayoutNode.measuredSize(view.measuredWidth / density, view.measuredHeight / density)
+        } catch (e: Throwable) { android.util.Log.e("DPDEBUG", "measure failed", e); throw e }
       }
 
-    private fun measureSpec(points: Float, mode: Int, density: Float): Int {
+    /**
+     * An open dimension is measured AT_MOST the screen size, not UNSPECIFIED: the framework calendar reports an
+     * effectively unbounded height when nothing limits it, which pushes the rest of the screen out of view.
+     */
+    private fun measureSpec(points: Float, mode: Int, density: Float, screenPixels: Int): Int {
       if (mode == LayoutNode.MEASURE_UNDEFINED) {
-        return View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        return View.MeasureSpec.makeMeasureSpec(screenPixels, View.MeasureSpec.AT_MOST)
       }
       val pixels = kotlin.math.ceil(points * density).toInt().coerceAtLeast(0)
       val androidMode = if (mode == LayoutNode.MEASURE_EXACTLY) View.MeasureSpec.EXACTLY else View.MeasureSpec.AT_MOST
       return View.MeasureSpec.makeMeasureSpec(pixels, androidMode)
     }
+  }
+}
+
+/**
+ * Hosts the framework pickers.
+ *
+ * NitroUI lays views out before they are attached to a window. The framework calendar (`DayPickerView`) creates its
+ * month pages only when attached, and its `onLayout` throws a NullPointerException without them. So children are not
+ * laid out while detached, and attaching asks for a new layout pass, which also measures the calendar at full size.
+ */
+internal class PickerContainer(context: Context) : LinearLayout(context) {
+  var onAttached: (() -> Unit)? = null
+
+  override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+    if (!isAttachedToWindow) return
+    super.onLayout(changed, l, t, r, b)
+  }
+
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    onAttached?.invoke()
+    requestLayout()
   }
 }

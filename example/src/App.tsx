@@ -16,19 +16,19 @@ const buttonBackground = isLiquidGlassSupported ? undefined : 'rgba(120, 120, 12
 function HomeScreen() {
   const colorScheme = useColorScheme()
   const [date, setDate] = useState(() => new Date())
-  const label = date.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const label = date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <View layout={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16 }}>
-      <Text fontSize={22} color={colorScheme === 'dark' ? 'white' : 'black'} numberOfLines={1} iosRenderer="core-text">DatePicker</Text>
+      <Text fontSize={22} color={colorScheme === 'dark' ? 'white' : 'black'} numberOfLines={1} iosRenderer="core-text">Inline calendar</Text>
       <DatePicker
         value={date}
         onChange={setDate}
         mode="date"
         display="inline"
-        locale="pl-PL"
+        locale="en-US"
         layout={{ marginTop: 12, alignSelf: 'stretch' }}
       />
-      <Text color={0x666666ff} layout={{ marginTop: 12 }} numberOfLines={1} iosRenderer="core-text">{`Wybrana data: ${label}`}</Text>
+      <Text color={0x666666ff} layout={{ marginTop: 12 }} numberOfLines={1} iosRenderer="core-text">{`Selected: ${label}`}</Text>
     </View>
   )
 }
@@ -53,7 +53,7 @@ function ExploreScreen() {
   }, [])
   return (
     <View layout={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text fontSize={22} color={colorScheme === 'dark' ? 'white' : 'black'} numberOfLines={1} iosRenderer="core-text">Termin dostawy</Text>
+      <Text fontSize={22} color={colorScheme === 'dark' ? 'white' : 'black'} numberOfLines={1} iosRenderer="core-text">Delivery date</Text>
       <DatePicker
         value={delivery}
         onChange={setDelivery}
@@ -61,10 +61,10 @@ function ExploreScreen() {
         display="spinner"
         minimumDate={range.min}
         maximumDate={range.max}
-        locale="pl-PL"
+        locale="en-US"
         layout={{ marginTop: 12, alignSelf: 'stretch' }}
       />
-      <Text color={0x666666ff} layout={{ marginTop: 8 }} numberOfLines={1} iosRenderer="core-text">{`Dostawa: ${delivery.toLocaleDateString('pl-PL')} (maks. 30 dni)`}</Text>
+      <Text color={0x666666ff} layout={{ marginTop: 8 }} numberOfLines={1} iosRenderer="core-text">{`Delivery: ${delivery.toLocaleDateString('en-US')} (within 30 days)`}</Text>
       <LiquidGlassView
         interactive
         style={{ cornerRadius: 22, background: buttonBackground }}
