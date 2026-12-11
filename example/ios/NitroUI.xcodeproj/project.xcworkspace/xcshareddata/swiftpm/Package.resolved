@@ -1,0 +1,15 @@
+{
+  "originHash" : "82a3269aad439a91e18d1b213336733e023d4095177c2e93f715a19f3568d666",
+  "pins" : [
+    {
+      "identity" : "simdutf-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/margelo/simdutf-swift.git",
+      "state" : {
+        "revision" : "61f496fcdd7f53f713474affae2a13503f318833",
+        "version" : "1.1.0"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "classes": {
+    "NativeDatePickerView": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeDatePickerView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeDatePickerView"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

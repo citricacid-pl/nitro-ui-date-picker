@@ -1,0 +1,58 @@
+{
+  "name": "nitro-ui-date-picker",
+  "version": "0.1.0",
+  "description": "Native date and time picker for NitroUI: UIDatePicker on iOS, platform pickers on Android.",
+  "keywords": ["nitro-ui", "nitroui", "nitro", "nitro-modules", "date-picker", "datepicker", "time-picker", "datetimepicker", "calendar", "ios", "android"],
+  "homepage": "https://github.com/citricacid-pl/nitro-ui-date-picker#readme",
+  "bugs": {
+    "url": "https://github.com/citricacid-pl/nitro-ui-date-picker/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/citricacid-pl/nitro-ui-date-picker.git",
+    "directory": "package"
+  },
+  "license": "MIT",
+  "author": "Piotr Adamowicz",
+  "type": "module",
+  "module": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "files": [
+    "src",
+    "ios",
+    "android",
+    "nitrogen/generated",
+    "nitro.json",
+    "Package.swift",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "nitro-core": ">=1.0.0-alpha.0 <2.0.0",
+    "nitro-ui-renderer": ">=0.6.0 <1.0.0",
+    "react": ">=19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-cli": "0.6.0",
+    "nitro-ui-renderer": "0.6.0",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "react": "19.3.0",
+    "typescript": "7.0.2"
+  },
+  "scripts": {
+    "specs": "nitrogen . --out nitrogen/generated",
+    "typecheck": "tsc --noEmit"
+  }
+}

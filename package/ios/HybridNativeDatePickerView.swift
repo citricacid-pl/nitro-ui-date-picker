@@ -1,0 +1,137 @@
+internal import Foundation
+internal import NitroLayout
+internal import NitroModules
+internal import NitroUIRenderer
+internal import UIKit
+
+/// `UIDatePicker` as a NitroUI view. It has no children and sizes itself from the picker's intrinsic size.
+final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
+  typealias AllowedChildrenType = Never
+
+  let view: UIDatePicker
+  let layoutNode: LayoutNode
+  var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+
+  private var listeners: [UUID: any Callback<Double, Void>] = [:]
+
+  override init() throws {
+    let picker = UIDatePicker()
+    picker.datePickerMode = .date
+    picker.preferredDatePickerStyle = .automatic
+    view = picker
+    // Capture the UIKit view, not self: the node holds this closure for its whole life.
+    layoutNode = LayoutNode(measure: { width, widthMode, height, heightMode in
+      Self.measure(picker, width: width, widthMode: widthMode, height: height, heightMode: heightMode)
+    })
+    try super.init()
+    picker.addAction(UIAction { [weak self] _ in self?.userChangedValue() }, for: .valueChanged)
+  }
+
+  // MARK: Props
+
+  var mode: DatePickerMode = .date {
+    didSet {
+      guard mode != oldValue else { return }
+      switch mode {
+      case .date: view.datePickerMode = .date
+      case .time: view.datePickerMode = .time
+      case .datetime: view.datePickerMode = .dateAndTime
+      }
+      layoutNode.markDirty()
+    }
+  }
+
+  var display: DatePickerDisplay = .default {
+    didSet {
+      guard display != oldValue else { return }
+      switch display {
+      case .default: view.preferredDatePickerStyle = .automatic
+      case .compact: view.preferredDatePickerStyle = .compact
+      case .inline: view.preferredDatePickerStyle = .inline
+      case .spinner: view.preferredDatePickerStyle = .wheels
+      }
+      layoutNode.markDirty()
+    }
+  }
+
+  var value: Double {
+    get { view.date.timeIntervalSince1970 * 1000 }
+    set {
+      let date = Date(timeIntervalSince1970: newValue / 1000)
+      guard date != view.date else { return }
+      // Programmatic changes do not send .valueChanged, so no event is emitted.
+      view.setDate(date, animated: false)
+    }
+  }
+
+  var minimumDate: Double? {
+    didSet { view.minimumDate = minimumDate.map { Date(timeIntervalSince1970: $0 / 1000) } }
+  }
+
+  var maximumDate: Double? {
+    didSet { view.maximumDate = maximumDate.map { Date(timeIntervalSince1970: $0 / 1000) } }
+  }
+
+  var locale: String? {
+    didSet {
+      guard locale != oldValue else { return }
+      view.locale = locale.map { Locale(identifier: $0) }
+      layoutNode.markDirty()
+    }
+  }
+
+  var minuteInterval: Double = 1 {
+    didSet {
+      let interval = Int(minuteInterval)
+      // UIKit ignores values that are not between 1 and 30 or do not divide 60.
+      view.minuteInterval = (1...30).contains(interval) && 60 % interval == 0 ? interval : 1
+    }
+  }
+
+  // MARK: Events
+
+  func addOnValueChangedListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    listeners[id] = listener
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.listeners.removeValue(forKey: id)
+    }
+    return ListenerSubscription(remove: remove)
+  }
+
+  private func userChangedValue() {
+    let value = self.value
+    for listener in Array(listeners.values) {
+      do {
+        try listener.callSync(value)
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
+  }
+
+  // MARK: Layout
+
+  private static func measure(
+    _ picker: UIDatePicker, width: Float, widthMode: NLConstraintMode, height: Float, heightMode: NLConstraintMode
+  ) -> NLSize {
+    var size = picker.intrinsicContentSize
+    if size.width == UIView.noIntrinsicMetric || size.height == UIView.noIntrinsicMetric {
+      size = picker.sizeThatFits(UIView.layoutFittingCompressedSize)
+    }
+    var measuredWidth = Float(ceil(size.width))
+    var measuredHeight = Float(ceil(size.height))
+    if widthMode == NLMeasureExactly {
+      measuredWidth = width
+    } else if widthMode == NLMeasureAtMost {
+      measuredWidth = min(measuredWidth, width)
+    }
+    if heightMode == NLMeasureExactly {
+      measuredHeight = height
+    } else if heightMode == NLMeasureAtMost {
+      measuredHeight = min(measuredHeight, height)
+    }
+    return NLSize(width: measuredWidth, height: measuredHeight)
+  }
+}
