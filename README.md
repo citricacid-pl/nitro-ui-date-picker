@@ -16,6 +16,18 @@ The API follows [`@react-native-community/datetimepicker`](https://github.com/re
 | iOS 16+ | ✅ Works: inline, compact, spinner (wheels) and the default style, all three modes, limits, locale, change events. |
 | Android 8+ | ✅ Inline calendar and spinner in `date` mode tested on an Android 17 emulator: limits, locale, change events. 🚧 `compact` and the `time` / `datetime` modes are built but not yet checked on a device. |
 
+## Requirements
+
+- NitroUI 0.6 or newer (`nitro-ui-renderer` 0.6+, `nitro-core` 1.0 alpha, `react` 19).
+- iOS 16 or newer.
+- Android 8.0 or newer (`minSdk` 26), on **64-bit devices only**: `arm64-v8a` phones and `x86_64` emulators. This limit comes from NitroUI itself, which builds no 32-bit native libraries. Phones that run a 32-bit Android build, such as the Redmi 8A, aren't supported even when their CPU is 64-bit. To check a device, run:
+
+  ```sh
+  adb shell getprop ro.product.cpu.abilist
+  ```
+
+  The list must include `arm64-v8a`.
+
 ## Installation
 
 > The package isn't on npm yet. Until then, install it from a local checkout:
