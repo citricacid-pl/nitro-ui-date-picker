@@ -36,10 +36,8 @@ The example app's **Modes** tab shows a time spinner with 15-minute steps betwee
 
 ## Installation
 
-> The package isn't on npm yet. Until then, install it from a local checkout:
-
 ```sh
-bun add nitro-ui-date-picker@file:../path/to/nitro-ui-date-picker/package
+bun add nitro-ui-date-picker
 bun run nitro-ui prepare
 ```
 
@@ -141,7 +139,6 @@ After changing the spec in `package/src/specs/`, run `bun run specs` in `package
 
 - Test on physical Android devices.
 - `countdown` mode, time zones, `textColor`; consider `MaterialDatePicker` for `compact` on Android.
-- Publish to npm.
 
 ## Changelog
 
