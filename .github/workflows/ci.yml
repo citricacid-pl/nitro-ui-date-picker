@@ -43,7 +43,7 @@ jobs:
     name: Example app (iOS simulator build)
     # NitroUI 0.6 needs Xcode 27.
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: example
@@ -56,8 +56,18 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Typecheck
         run: bun run typecheck
-      - name: Build for the iOS simulator
-        run: bun run ios --build-only
+      # `nitro-ui ios --build-only` targets a generic simulator, so Xcode builds
+      # both arm64 and x86_64, including Hermes from source. The runner is arm64,
+      # so one architecture is enough and halves the build time.
+      - name: Build for the iOS simulator (arm64 only)
+        run: |
+          xcodebuild \
+            -project ios/NitroUI.xcodeproj -scheme NitroUI \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath .nitro/build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            build
 
   example-android:
     name: Example app (Android build)
