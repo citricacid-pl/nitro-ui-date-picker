@@ -138,6 +138,14 @@ bun run ios --device <UDID> --release
 
 After changing the spec in `package/src/specs/`, run `bun run specs` in `package/` and `bun run nitro-ui prepare` in `example/`.
 
+## Releasing
+
+1. Describe the changes under a `## Unreleased` heading in [CHANGELOG.md](package/CHANGELOG.md) and merge them into `main`.
+2. Wait for CI to pass and review what has changed since the last release tag.
+3. In **Actions → Release → Run workflow**, pick `patch`, `minor` or `major`. The workflow bumps the version, commits and tags it.
+4. Approve the publish job (the `npm` environment).
+5. Approve the staged version with 2FA on npmjs.com (**Staged Packages**). It is public only after this step.
+
 ## Roadmap
 
 - Test on physical Android devices.

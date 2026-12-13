@@ -1,0 +1,93 @@
+name: Release
+
+# Manual only. The `if` conditions below are a convenience: anyone who can push
+# can edit them. What protects npm is outside this file: the required reviewer
+# on the `npm` environment and the 2FA approval of the staged package.
+#
+# npm's trusted publisher is bound to this file name and to the `npm`
+# environment, so renaming either one breaks publishing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  tag:
+    name: Bump version and tag
+    if: github.actor == 'citricacid-pl' && github.triggering_actor == 'citricacid-pl' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      # A push made with GITHUB_TOKEN does not start CI, so the release builds
+      # on a commit that CI has already passed.
+      - name: CI passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          if [ "$passed" = 0 ]; then
+            echo "::error::No successful CI run for $GITHUB_SHA."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Bump, commit, tag and push
+        id: release
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          version=$(node .github/scripts/prepare-release.mjs "$BUMP")
+          tag="v$version"
+          (cd package && npm pack --dry-run)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Release $tag" package/package.json package/CHANGELOG.md
+          git tag -a "$tag" -m "Release $tag"
+          # Atomic: if main has moved, neither the commit nor the tag lands.
+          git push --atomic origin HEAD:main "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Stage ${{ needs.tag.outputs.tag }} on npm
+    needs: tag
+    if: github.actor == 'citricacid-pl' && github.triggering_actor == 'citricacid-pl' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # By SHA, not by tag: a tag can be moved while the job waits for approval.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.tag.outputs.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # Staged publishing needs npm 11.15 or later.
+      - run: npm install -g npm@^11.15.0
+      - run: npm stage publish
+        working-directory: package
