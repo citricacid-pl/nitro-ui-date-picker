@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-date-picker",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Native date and time picker for NitroUI: UIDatePicker on iOS, platform pickers on Android.",
   "keywords": [
     "nitro-ui",
