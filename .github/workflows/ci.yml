@@ -4,10 +4,22 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: 1.4.5
 
 jobs:
   package:
-    runs-on: ubuntu-latest
+    name: Package (typecheck, bindings, contents)
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: package
@@ -15,7 +27,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
       - name: Typecheck
         run: bun run typecheck
@@ -26,3 +38,55 @@ jobs:
           git diff --exit-code -- nitrogen/generated
       - name: Package contents
         run: npm pack --dry-run
+
+  example-ios:
+    name: Example app (iOS simulator build)
+    # NitroUI 0.6 needs Xcode 27.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: example
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Install (runs nitro-ui prepare)
+        run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Build for the iOS simulator
+        run: bun run ios --build-only
+
+  example-android:
+    name: Example app (Android build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: example
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install Android SDK 36, NDK 29 and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;29.0.14206865" "cmake;3.22.1"
+          sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Install (runs nitro-ui prepare)
+        run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run typecheck
+      # NitroUI builds 64-bit ABIs only. x86_64 matches the emulator.
+      - name: Build the debug APK
+        run: bun run android --build-only --abi x86_64

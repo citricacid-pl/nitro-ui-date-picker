@@ -1,5 +1,8 @@
 # nitro-ui-date-picker
 
+[![CI](https://github.com/citricacid-pl/nitro-ui-date-picker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/citricacid-pl/nitro-ui-date-picker/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/nitro-ui-date-picker)](https://www.npmjs.com/package/nitro-ui-date-picker)
+
 A native date and time picker for [NitroUI](https://nitro-ui.com) apps: `UIDatePicker` on iOS, the platform's date and time pickers on Android.
 
 The API follows [`@react-native-community/datetimepicker`](https://github.com/react-native-datetimepicker/datetimepicker), so porting an existing React Native or Expo screen takes few changes. It's the community answer to [margelo/nitro-ui#1291](https://github.com/margelo/nitro-ui/issues/1291).
