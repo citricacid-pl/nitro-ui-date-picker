@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.1.0 – 2026-12-11
+## 0.1.1 - 2026-12-13
+
+README update: installation from npm.
+
+## 0.1.0 - 2026-12-11
 
 First version.
 
