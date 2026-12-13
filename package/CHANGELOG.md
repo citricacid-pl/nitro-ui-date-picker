@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Release workflow added to CI
+
 ## 0.1.1 - 2026-12-13
 
 README update: installation from npm.
