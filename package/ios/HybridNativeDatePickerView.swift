@@ -16,7 +16,7 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   private var listeners: [UUID: any Callback<Double, Void>] = [:]
 
   override init() throws {
-    let picker = TextSizeObservingDatePicker()
+    let picker = SizeObservingDatePicker()
     picker.datePickerMode = .date
     picker.preferredDatePickerStyle = .automatic
     view = picker
@@ -26,8 +26,8 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
     })
     try super.init()
     picker.addAction(UIAction { [weak self] _ in self?.userChangedValue() }, for: .valueChanged)
-    // The picker scales with Dynamic Type by itself, but its measured size is kept until the node is dirty.
-    picker.onTextSizeChanged = { [weak self] in self?.invalidateLayout() }
+    // The measured size is kept until the node is dirty.
+    picker.onNaturalSizeChanged = { [weak self] in self?.invalidateLayout() }
   }
 
   // MARK: Props
@@ -144,14 +144,12 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   // MARK: Layout
 
   private static func measure(
-    _ picker: UIDatePicker, width: Float, widthMode: NLConstraintMode, height: Float, heightMode: NLConstraintMode
+    _ picker: SizeObservingDatePicker, width: Float, widthMode: NLConstraintMode, height: Float, heightMode: NLConstraintMode
   ) -> NLSize {
-    var size = picker.intrinsicContentSize
-    if size.width == UIView.noIntrinsicMetric || size.height == UIView.noIntrinsicMetric {
-      size = picker.sizeThatFits(UIView.layoutFittingCompressedSize)
-    }
-    var measuredWidth = Float(ceil(size.width))
-    var measuredHeight = Float(ceil(size.height))
+    let size = picker.naturalSize
+    picker.measuredSize = size
+    var measuredWidth = Float(size.width)
+    var measuredHeight = Float(size.height)
     if widthMode == NLMeasureExactly {
       measuredWidth = width
     } else if widthMode == NLMeasureAtMost {
@@ -166,16 +164,39 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   }
 }
 
-/// Reports Dynamic Type changes once the picker itself has the new text size. The system-wide
-/// `UIContentSizeCategory.didChangeNotification` can arrive earlier, when the picker still measures at the old size.
-private final class TextSizeObservingDatePicker: UIDatePicker {
-  var onTextSizeChanged: (() -> Void)?
+/// Reports when the size its content needs is no longer the size it was measured at.
+///
+/// `UIDatePicker` applies some changes to its size late: the locale once it is laid out in a window, and the text size
+/// once its own traits change, which can be after `UIContentSizeCategory.didChangeNotification`. Without a new
+/// measurement, `compact` clips its text or falls back to a shorter date format.
+private final class SizeObservingDatePicker: UIDatePicker {
+  var onNaturalSizeChanged: (() -> Void)?
+  /// The natural size at the last measurement.
+  var measuredSize: CGSize?
+
+  /// The size the content needs, in whole points.
+  var naturalSize: CGSize {
+    var size = intrinsicContentSize
+    if size.width == UIView.noIntrinsicMetric || size.height == UIView.noIntrinsicMetric {
+      size = sizeThatFits(UIView.layoutFittingCompressedSize)
+    }
+    return CGSize(width: ceil(size.width), height: ceil(size.height))
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    // The picker's own subviews are laid out after this, and only then does the natural size change.
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.window != nil, let measuredSize = self.measuredSize else { return }
+      if self.naturalSize != measuredSize { self.onNaturalSizeChanged?() }
+    }
+  }
 
   // Deprecated in iOS 17, but its replacement is not available on iOS 16.
   override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
     super.traitCollectionDidChange(previousTraitCollection)
     if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
-      onTextSizeChanged?()
+      onNaturalSizeChanged?()
     }
   }
 }

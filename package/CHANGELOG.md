@@ -3,6 +3,7 @@
 ## Unreleased
 
 - iOS: the picker is measured again when the text size (Dynamic Type) changes while the app is running. Before, `compact` was clipped until the app restarted.
+- iOS: `compact` with a `locale` other than the device's shows the full date, centered. Before, it was measured for the device's locale, so the date could fall back to a shorter format and sit off-center.
 - Android: the pickers follow a font size change while the app is running. Before, they kept the old text size until the app restarted.
 - Android: the date of a `compact` picker no longer wraps and gets cut off when layout rounds the button's width down by a pixel.
 
