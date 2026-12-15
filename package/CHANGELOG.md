@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- iOS: the picker is measured again when the text size (Dynamic Type) changes while the app is running. Before, `compact` was clipped until the app restarted.
+- Android: the pickers follow a font size change while the app is running. Before, they kept the old text size until the app restarted.
+- Android: the date of a `compact` picker no longer wraps and gets cut off when layout rounds the button's width down by a pixel.
+
 ## 0.1.2 - 2026-12-13
 
 Release workflow added to CI

@@ -138,6 +138,12 @@ private constructor(
     nativeState.bind(this)
     // The calendar can only be measured and laid out once it is in a window (see PickerContainer).
     container.onAttached = { nativeState.invalidateLayout() }
+    // The widgets read the text size when they are created, so a new font scale needs new widgets.
+    container.onTextSizeChanged = {
+      rebuild()
+      // This happens outside a React update, so ask for the layout pass.
+      nativeState.invalidateLayout()
+    }
     rebuild()
   }
 
@@ -434,7 +440,10 @@ private constructor(
           measureSpec(width, widthMode, density, metrics.widthPixels),
           measureSpec(height, heightMode, density, metrics.heightPixels),
         )
-        LayoutNode.measuredSize(view.measuredWidth / density, view.measuredHeight / density)
+        // Layout can round the frame down by a pixel, which wraps the text of a compact button. Ask for a spare one.
+        val limit = if (widthMode == LayoutNode.MEASURE_UNDEFINED) Float.MAX_VALUE else width
+        val measuredWidth = ((view.measuredWidth + 1) / density).coerceAtMost(limit)
+        LayoutNode.measuredSize(measuredWidth, view.measuredHeight / density)
       }
 
     /**
@@ -461,6 +470,15 @@ private constructor(
  */
 internal class PickerContainer(context: Context) : LinearLayout(context) {
   var onAttached: (() -> Unit)? = null
+  var onTextSizeChanged: (() -> Unit)? = null
+  private var fontScale = context.resources.configuration.fontScale
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    if (newConfig.fontScale == fontScale) return
+    fontScale = newConfig.fontScale
+    onTextSizeChanged?.invoke()
+  }
 
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
     if (!isAttachedToWindow) return

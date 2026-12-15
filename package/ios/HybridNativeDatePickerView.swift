@@ -16,7 +16,7 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   private var listeners: [UUID: any Callback<Double, Void>] = [:]
 
   override init() throws {
-    let picker = UIDatePicker()
+    let picker = TextSizeObservingDatePicker()
     picker.datePickerMode = .date
     picker.preferredDatePickerStyle = .automatic
     view = picker
@@ -26,6 +26,8 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
     })
     try super.init()
     picker.addAction(UIAction { [weak self] _ in self?.userChangedValue() }, for: .valueChanged)
+    // The picker scales with Dynamic Type by itself, but its measured size is kept until the node is dirty.
+    picker.onTextSizeChanged = { [weak self] in self?.invalidateLayout() }
   }
 
   // MARK: Props
@@ -161,5 +163,19 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
       measuredHeight = min(measuredHeight, height)
     }
     return NLSize(width: measuredWidth, height: measuredHeight)
+  }
+}
+
+/// Reports Dynamic Type changes once the picker itself has the new text size. The system-wide
+/// `UIContentSizeCategory.didChangeNotification` can arrive earlier, when the picker still measures at the old size.
+private final class TextSizeObservingDatePicker: UIDatePicker {
+  var onTextSizeChanged: (() -> Void)?
+
+  // Deprecated in iOS 17, but its replacement is not available on iOS 16.
+  override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+    super.traitCollectionDidChange(previousTraitCollection)
+    if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+      onTextSizeChanged?()
+    }
   }
 }
