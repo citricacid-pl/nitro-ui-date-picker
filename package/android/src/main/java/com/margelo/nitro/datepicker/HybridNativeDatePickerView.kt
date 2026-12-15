@@ -363,6 +363,8 @@ private constructor(
   }
 
   private fun openDateDialog() {
+    // An accessibility service can click a disabled button.
+    if (disabled) return
     val context = dialogContext()
     val dialog =
       DatePickerDialog(
@@ -379,6 +381,8 @@ private constructor(
   }
 
   private fun openTimeDialog() {
+    // An accessibility service can click a disabled button.
+    if (disabled) return
     val context = dialogContext()
     TimePickerDialog(
       context,

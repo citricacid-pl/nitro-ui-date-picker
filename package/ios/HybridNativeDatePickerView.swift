@@ -16,7 +16,7 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   private var listeners: [UUID: any Callback<Double, Void>] = [:]
 
   override init() throws {
-    let picker = SizeObservingDatePicker()
+    let picker = PickerView()
     picker.datePickerMode = .date
     picker.preferredDatePickerStyle = .automatic
     view = picker
@@ -144,7 +144,7 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   // MARK: Layout
 
   private static func measure(
-    _ picker: SizeObservingDatePicker, width: Float, widthMode: NLConstraintMode, height: Float, heightMode: NLConstraintMode
+    _ picker: PickerView, width: Float, widthMode: NLConstraintMode, height: Float, heightMode: NLConstraintMode
   ) -> NLSize {
     let size = picker.naturalSize
     picker.measuredSize = size
@@ -164,12 +164,12 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   }
 }
 
-/// Reports when the size its content needs is no longer the size it was measured at.
+/// A `UIDatePicker` that reports late size changes and stays disabled for assistive technologies.
 ///
 /// `UIDatePicker` applies some changes to its size late: the locale once it is laid out in a window, and the text size
 /// once its own traits change, which can be after `UIContentSizeCategory.didChangeNotification`. Without a new
 /// measurement, `compact` clips its text or falls back to a shorter date format.
-private final class SizeObservingDatePicker: UIDatePicker {
+private final class PickerView: UIDatePicker {
   var onNaturalSizeChanged: (() -> Void)?
   /// The natural size at the last measurement.
   var measuredSize: CGSize?
@@ -198,5 +198,54 @@ private final class SizeObservingDatePicker: UIDatePicker {
     if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
       onNaturalSizeChanged?()
     }
+  }
+
+  // MARK: Accessibility
+
+  // A disabled UIDatePicker still reacts to VoiceOver: compact opens its popover and the wheels change the date.
+  // While disabled, the picker is a single dimmed element that hides its subviews and only reads out the value.
+
+  override var isAccessibilityElement: Bool {
+    get { !isEnabled || super.isAccessibilityElement }
+    set { super.isAccessibilityElement = newValue }
+  }
+
+  override var accessibilityLabel: String? {
+    // UIKit's localized name of the control is on the compact style's content view.
+    get { super.accessibilityLabel ?? (isEnabled ? nil : subviews.first?.accessibilityLabel) }
+    set { super.accessibilityLabel = newValue }
+  }
+
+  override var accessibilityValue: String? {
+    get { isEnabled ? super.accessibilityValue : formattedDate }
+    set { super.accessibilityValue = newValue }
+  }
+
+  override var accessibilityTraits: UIAccessibilityTraits {
+    get { isEnabled ? super.accessibilityTraits : .notEnabled }
+    set { super.accessibilityTraits = newValue }
+  }
+
+  override func accessibilityActivate() -> Bool {
+    // Returning true marks the activation as handled, so VoiceOver does not fall back to a tap.
+    isEnabled ? super.accessibilityActivate() : true
+  }
+
+  override func accessibilityIncrement() {
+    if isEnabled { super.accessibilityIncrement() }
+  }
+
+  override func accessibilityDecrement() {
+    if isEnabled { super.accessibilityDecrement() }
+  }
+
+  private var formattedDate: String {
+    let formatter = DateFormatter()
+    formatter.locale = locale ?? .current
+    formatter.calendar = calendar
+    formatter.timeZone = timeZone ?? .current
+    formatter.dateStyle = datePickerMode == .time ? .none : .long
+    formatter.timeStyle = datePickerMode == .date ? .none : .short
+    return formatter.string(from: date)
   }
 }
