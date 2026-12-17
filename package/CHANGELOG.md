@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Android: a `disabled` calendar (`inline`) no longer reacts to taps on its days.
+
 ## 0.2.0 - 2026-12-17
 
 The API now matches `@react-native-community/datetimepicker` more closely.
@@ -8,7 +12,6 @@ The API now matches `@react-native-community/datetimepicker` more closely.
 - New callbacks `onValueChange`, `onDismiss` and `onNeutralButtonPress`.
 - New props `timeZoneName`, `timeZoneOffsetInMinutes`, `textColor` (with `spinner`) and `testID`.
 - iOS: `compact` is measured again when the date changes. Before, a wider date fell back to a shorter format.
-- Android: a `disabled` calendar (`inline`) no longer reacts to taps on its days.
 - Android: new props `positiveButton`, `negativeButton`, `neutralButton`, `title` and `firstDayOfWeek`.
 
 ## 0.1.3 - 2026-12-15
