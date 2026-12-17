@@ -269,7 +269,7 @@
 
     "nitro-ui-core": ["nitro-ui-core@0.6.0", "", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8" } }, "sha512-yYZd/tDPBaAt3HewOodY/+fpLTrIplEe9AGmEwS1Z60XpnVCnlVHlkVQliQsSd3UfCHS7C/lncbWWrmkGLOelg=="],
 
-    "nitro-ui-date-picker": ["nitro-ui-date-picker@file:../package", { "devDependencies": { "@types/bun": "1.4.5", "@types/react": "19.3.0", "@types/react-test-renderer": "19.3.1", "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "nitro-ui-cli": "0.6.0", "nitro-ui-renderer": "0.6.0", "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "react": "19.3.0", "react-test-renderer": "19.3.0", "typescript": "7.0.2" }, "peerDependencies": { "nitro-core": ">=1.0.0-alpha.0 <2.0.0", "nitro-ui-renderer": ">=0.6.0 <1.0.0", "react": ">=19.0.0" } }],
+    "nitro-ui-date-picker": ["nitro-ui-date-picker@file:../package", { "devDependencies": { "@types/bun": "1.4.5", "@types/react": "19.3.0", "@types/react-test-renderer": "19.3.1", "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "nitro-ui-cli": "0.6.0", "nitro-ui-core": "0.6.0", "nitro-ui-renderer": "0.6.0", "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "react": "19.3.0", "react-test-renderer": "19.3.0", "typescript": "7.0.2" }, "peerDependencies": { "nitro-core": ">=1.0.0-alpha.0 <2.0.0", "nitro-ui-core": ">=0.6.0 <1.0.0", "nitro-ui-renderer": ">=0.6.0 <1.0.0", "react": ">=19.0.0" } }],
 
     "nitro-ui-dev": ["nitro-ui-dev@0.6.0", "", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8" } }, "sha512-PHkW3zKMHDQQEPkx0laa93JvgbFPQXCP43156PiCKN6s6eZM3+v14svN97X4HSKGVx10yW8w9NzCNViYKKzi9A=="],
 

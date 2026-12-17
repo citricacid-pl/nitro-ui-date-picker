@@ -42,8 +42,12 @@ internal object MaterialPickers {
     return true
   }
 
-  /** [minimum] and [maximum] are days from [utcDay]. [firstDayOfWeek] counts from 0 (Sunday), as in JavaScript. */
+  /**
+   * [minimum] and [maximum] are days from [utcDay]. Both are ignored when the minimum is after the maximum, which would
+   * throw. [firstDayOfWeek] counts from 0 (Sunday), as in JavaScript.
+   */
   fun constraints(minimum: Long?, maximum: Long?, selected: Long?, firstDayOfWeek: Double?): CalendarConstraints {
+    if (minimum != null && maximum != null && minimum > maximum) return constraints(null, null, selected, firstDayOfWeek)
     val builder = CalendarConstraints.Builder()
     val validators = mutableListOf<CalendarConstraints.DateValidator>()
     minimum?.let {

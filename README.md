@@ -53,7 +53,7 @@ bun run nitro-ui prepare
 
 Then rebuild the native app (`bun run ios --device <UDID>` or `bun run android --device <serial>`). NitroUI autolinks the package's Swift and Kotlin code during `prepare`.
 
-Peer dependencies: `nitro-ui-renderer` 0.6+, `nitro-core` 1.0 alpha, `react` 19.
+Peer dependencies: `nitro-ui-renderer` and `nitro-ui-core` 0.6+ (both in every NitroUI app), `nitro-core` 1.0 alpha, `react` 19.
 
 ## Usage
 
@@ -130,7 +130,7 @@ const [timer, setTimer] = useState(() => new Date(2026, 0, 1, 1, 30)) // 1 h 30 
 <Text>{`${timer.getHours()} h ${timer.getMinutes()} min`}</Text>
 ```
 
-It always shows wheels and ignores `minimumDate` and `maximumDate`. On Android the picker stays empty and logs an error.
+It always shows wheels and ignores `minimumDate` and `maximumDate`. On Android the picker stays empty and logs a warning.
 
 ## Props
 

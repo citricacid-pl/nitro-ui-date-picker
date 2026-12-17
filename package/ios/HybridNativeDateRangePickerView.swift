@@ -206,14 +206,19 @@ final class RangeCalendarView: UICalendarView, UICalendarSelectionMultiDateDeleg
   }
 
   func setLimits(minimum: Date?, maximum: Date?) {
-    let minimum = minimum.map(calendar.startOfDay(for:))
-    let maximum = maximum.map(calendar.startOfDay(for:))
+    var minimum = minimum.map(calendar.startOfDay(for:))
+    var maximum = maximum.map(calendar.startOfDay(for:))
+    // As UIDatePicker does, ignore both limits when they are the wrong way round.
+    if let first = minimum, let last = maximum, first > last {
+      minimum = nil
+      maximum = nil
+    }
     // Limits such as `new Date()` change on every render, but not their days. The visible month must not jump then.
     guard minimum != self.minimum || maximum != self.maximum else { return }
     self.minimum = minimum
     self.maximum = maximum
     let first = minimum ?? .distantPast
-    availableDateRange = DateInterval(start: first, end: max(first, maximum ?? .distantFuture))
+    availableDateRange = DateInterval(start: first, end: maximum ?? .distantFuture)
     selection?.updateSelectableDates()
     showStartMonth()
   }

@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { Platform } from 'nitro-ui-core'
 import { processColor, registerView, viewPropsSetters, type ColorValue, type SharedViewProps } from 'nitro-ui-renderer'
 import type { DatePickerDesign } from './specs/DatePickerDesign'
 import type { DatePickerDisplay } from './specs/DatePickerDisplay'
@@ -204,6 +205,12 @@ export function DatePicker(props: DatePickerProps) {
   if (props.timeZoneName != null && props.timeZoneOffsetInMinutes != null) {
     throw new Error('DatePicker: `timeZoneName` and `timeZoneOffsetInMinutes` cannot be specified at the same time.')
   }
+  const isUnsupportedCountdown = props.mode === 'countdown' && Platform.OS === 'android'
+  useEffect(() => {
+    if (__DEV__ && isUnsupportedCountdown) {
+      console.warn('DatePicker: `mode="countdown"` is iOS only. The picker shows nothing on Android.')
+    }
+  }, [isUnsupportedCountdown])
   const committedProps = useRef(props)
 
   useLayoutEffect(() => {

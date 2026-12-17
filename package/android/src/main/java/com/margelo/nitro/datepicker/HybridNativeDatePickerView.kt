@@ -116,6 +116,13 @@ private constructor(
       applyLimits()
     }
 
+  /** UIKit ignores both limits when the minimum is after the maximum. The Android pickers would throw. */
+  private val hasValidLimits: Boolean
+    get() = (minimumDate ?: Double.NEGATIVE_INFINITY) <= (maximumDate ?: Double.POSITIVE_INFINITY)
+
+  private val lowerLimit: Double? get() = minimumDate.takeIf { hasValidLimits }
+  private val upperLimit: Double? get() = maximumDate.takeIf { hasValidLimits }
+
   override var locale: String? = null
     set(value) {
       if (field == value) return
@@ -248,7 +255,7 @@ private constructor(
   private fun commitUserChange() {
     // TimePicker has no limits of its own, so clamp here and show the clamped value.
     val millis = calendar.timeInMillis
-    val clamped = millis.coerceIn(minimumDate?.toLong() ?: Long.MIN_VALUE, maximumDate?.toLong() ?: Long.MAX_VALUE)
+    val clamped = millis.coerceIn(lowerLimit?.toLong() ?: Long.MIN_VALUE, upperLimit?.toLong() ?: Long.MAX_VALUE)
     if (clamped != millis) calendar.timeInMillis = clamped
     syncWidgets()
     emit(DatePickerEventType.SET)
@@ -353,8 +360,8 @@ private constructor(
     // Reset first so that a new minimum above the old maximum (or the reverse) is accepted.
     picker.minDate = DEFAULT_MIN_DATE
     picker.maxDate = DEFAULT_MAX_DATE
-    maximumDate?.let { picker.maxDate = toDeviceTimeZone(it) }
-    minimumDate?.let { picker.minDate = toDeviceTimeZone(it) }
+    upperLimit?.let { picker.maxDate = toDeviceTimeZone(it) }
+    lowerLimit?.let { picker.minDate = toDeviceTimeZone(it) }
   }
 
   private fun applyTimeZone() {
@@ -529,8 +536,8 @@ private constructor(
         calendar[Calendar.MONTH],
         calendar[Calendar.DAY_OF_MONTH],
       )
-    maximumDate?.let { dialog.datePicker.maxDate = toDeviceTimeZone(it) }
-    minimumDate?.let { dialog.datePicker.minDate = toDeviceTimeZone(it) }
+    upperLimit?.let { dialog.datePicker.maxDate = toDeviceTimeZone(it) }
+    lowerLimit?.let { dialog.datePicker.minDate = toDeviceTimeZone(it) }
     applyFirstDayOfWeek(dialog.datePicker)
     applyTestID(dialog.datePicker, testID)
     // React Native's picker sets the tag here too, for Espresso and Detox.
@@ -563,7 +570,7 @@ private constructor(
     val selected = MaterialPickers.utcDay(calendar)
     val builder = MaterialDatePicker.Builder.datePicker().setSelection(selected)
     builder.setCalendarConstraints(
-      MaterialPickers.constraints(minimumDate?.let(::utcDay), maximumDate?.let(::utcDay), selected, firstDayOfWeek)
+      MaterialPickers.constraints(lowerLimit?.let(::utcDay), upperLimit?.let(::utcDay), selected, firstDayOfWeek)
     )
     title?.let { builder.setTitleText(it) }
     positiveButton?.label?.let { builder.setPositiveButtonText(it) }

@@ -6,6 +6,8 @@
 - New component `DateRangePicker` for a start and an end date: a calendar on iOS, the Material 3 range dialog on Android.
 - iOS: new `mode="countdown"`, which picks a duration.
 - Android: new prop `design`. `design="material"` opens the Material 3 dialogs from `compact`.
+- Android: picking a date no longer crashes when `minimumDate` is after `maximumDate`. Both limits are then ignored, as on iOS.
+- New peer dependency `nitro-ui-core`, which every NitroUI app already has.
 
 ## 0.2.0 - 2026-12-17
 
