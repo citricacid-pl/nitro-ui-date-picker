@@ -27,7 +27,7 @@ name: Compact date and time
       platform: iOS
     commands:
       - tapOn:
-          point: "50%,95%"
+          point: "50%,15%"
 - assertVisible: "Value: 2026-03-20 10:00"
 - assertVisible: "Changed by user"
 - assertVisible: "Mar 20, 2026"

@@ -45,6 +45,8 @@ jobs:
 
   example-ios:
     name: Example app (iOS simulator build)
+    # Elsewhere the E2E job builds the app.
+    if: github.event_name == 'pull_request'
     # NitroUI 0.6 needs Xcode 27.
     runs-on: xcode-27
     timeout-minutes: 90
@@ -110,8 +112,9 @@ jobs:
             build
       - name: Boot a simulator and install the app
         run: |
+          # A fixed model, because the flows tap the wheels by position.
           udid=$(xcrun simctl list devices available --json \
-            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
+            | jq -er '[.devices[][] | select(.name == "iPhone 17")][-1].udid')
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" .nitro/build/Build/Products/Release-iphonesimulator/*.app
           echo "UDID=$udid" >> "$GITHUB_ENV"
@@ -166,6 +169,26 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # Change the key together with the emulator's settings in the two steps below.
+      - uses: actions/cache@v6
+        id: avd
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-34-google_apis-x86_64-pixel_7
+      - name: Create the emulator and its snapshot
+        if: steps.avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Created the snapshot."
       - name: Run the Maestro flows on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -175,6 +198,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: example
           # Each line runs in its own shell. A slow runner must not cover the app with "isn't responding" dialogs.
