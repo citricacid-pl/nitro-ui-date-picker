@@ -1,0 +1,56 @@
+appId: com.example.example
+name: Time spinner with 15-minute steps
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      CASE: time
+# iOS: a tap on the row below (65%) the selected one moves the wheel there. The rows are not accessibility elements, so
+# the taps go by position in the picker. One row of the minute wheel is 15 minutes, and 12:15 is after maximumDate.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "picker"
+          point: "49%,65%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-10 10:15"
+      - tapOn:
+          id: "picker"
+          point: "33%,65%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-10 11:15"
+      - tapOn:
+          id: "picker"
+          point: "33%,65%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-10 11:30"
+# Android: Maestro's tap is too long for a NumberPicker, so these are swipes, which move a wheel by several rows.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          from:
+            text: "15"
+          direction: UP
+          duration: 1000
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-10 (09|10|11):(00|15|30|45)"
+      - assertVisible: "Changed by user"
+      - swipe:
+          from:
+            text: "11"
+          direction: UP
+          duration: 1000
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-10 11:30"
+      - swipe:
+          from:
+            text: "11"
+          direction: DOWN
+          duration: 1000
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-10 09:00"
+- assertVisible: "Changed by user"

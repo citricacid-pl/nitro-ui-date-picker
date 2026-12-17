@@ -210,6 +210,11 @@ private constructor(
 
   private fun onDatePicked(year: Int, month: Int, day: Int) {
     if (isApplying) return
+    // The framework's calendar ignores isEnabled: its days still react to taps and accessibility clicks.
+    if (disabled) {
+      syncWidgets()
+      return
+    }
     calendar.set(year, month, day)
     commitUserChange()
   }

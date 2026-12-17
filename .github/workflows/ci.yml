@@ -15,10 +15,12 @@ permissions:
 
 env:
   BUN_VERSION: 1.4.5
+  MAESTRO_VERSION: 2.12.1
+  MAESTRO_CLI_NO_ANALYTICS: 1
 
 jobs:
   package:
-    name: Package (typecheck, bindings, contents)
+    name: Package (typecheck, unit tests, bindings, contents)
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -31,6 +33,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Typecheck
         run: bun run typecheck
+      - name: Unit tests
+        run: bun run test
       - name: Generated bindings are up to date
         run: |
           bun run specs
@@ -41,6 +45,8 @@ jobs:
 
   example-ios:
     name: Example app (iOS simulator build)
+    # Elsewhere the E2E job builds the app.
+    if: github.event_name == 'pull_request'
     # NitroUI 0.6 needs Xcode 27.
     runs-on: xcode-27
     timeout-minutes: 90
@@ -69,8 +75,61 @@ jobs:
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             build
 
+  # macOS runners are slow, so pull requests skip this job. The release workflow needs a successful CI run on the
+  # commit from `main`, which includes it.
+  e2e-ios:
+    name: E2E tests (iOS simulator)
+    if: github.event_name != 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: example
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Install (runs nitro-ui prepare)
+        run: bun install --frozen-lockfile
+      # Release, because a Debug app loads its JavaScript from the dev server.
+      - name: Build for the iOS simulator (arm64 only)
+        run: |
+          xcodebuild \
+            -project ios/NitroUI.xcodeproj -scheme NitroUI \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath .nitro/build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            build
+      - name: Boot a simulator and install the app
+        run: |
+          # A fixed model, because the flows tap the wheels by position.
+          udid=$(xcrun simctl list devices available --json \
+            | jq -er '[.devices[][] | select(.name == "iPhone 17")][-1].udid')
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" .nitro/build/Build/Products/Release-iphonesimulator/*.app
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+      - name: Run the Maestro flows
+        env:
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
+        run: maestro --device "$UDID" test --test-output-dir e2e-output e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-ios
+          path: example/e2e-output
+
   example-android:
-    name: Example app (Android build)
+    name: Example app (Android build and E2E tests)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
@@ -97,6 +156,59 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Typecheck
         run: bun run typecheck
-      # NitroUI builds 64-bit ABIs only. x86_64 matches the emulator.
-      - name: Build the debug APK
-        run: bun run android --build-only --abi x86_64
+      # NitroUI builds 64-bit ABIs only. x86_64 matches the emulator. Release, because a Debug app loads its
+      # JavaScript from the dev server.
+      - name: Build the release APK
+        run: bun run android --build-only --release --abi x86_64
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # Change the key together with the emulator's settings in the two steps below.
+      - uses: actions/cache@v6
+        id: avd
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-34-google_apis-x86_64-pixel_7
+      - name: Create the emulator and its snapshot
+        if: steps.avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Created the snapshot."
+      - name: Run the Maestro flows on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: example
+          # Each line runs in its own shell. A slow runner must not cover the app with "isn't responding" dialogs.
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            maestro test --test-output-dir e2e-output e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-android
+          path: example/e2e-output

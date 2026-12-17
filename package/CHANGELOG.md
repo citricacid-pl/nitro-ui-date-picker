@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Android: a `disabled` calendar (`inline`) no longer reacts to taps on its days.
+
 ## 0.2.0 - 2026-12-17
 
 The API now matches `@react-native-community/datetimepicker` more closely.
