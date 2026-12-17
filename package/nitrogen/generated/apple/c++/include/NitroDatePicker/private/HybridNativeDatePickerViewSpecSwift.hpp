@@ -78,8 +78,26 @@ namespace margelo::nitro::datepicker {
     void setThemeVariant(const swift::Optional<::NitroDatePicker::DatePickerThemeVariant>& themeVariant);
     swift::Optional<double> getAccentColor();
     void setAccentColor(const swift::Optional<double>& accentColor);
+    swift::Optional<double> getTextColor();
+    void setTextColor(const swift::Optional<double>& textColor);
+    swift::Optional<swift::String> getTimeZoneName();
+    void setTimeZoneName(const swift::Optional<swift::String>& timeZoneName);
+    swift::Optional<double> getTimeZoneOffsetInMinutes();
+    void setTimeZoneOffsetInMinutes(const swift::Optional<double>& timeZoneOffsetInMinutes);
+    swift::Optional<double> getFirstDayOfWeek();
+    void setFirstDayOfWeek(const swift::Optional<double>& firstDayOfWeek);
+    swift::Optional<swift::String> getTitle();
+    void setTitle(const swift::Optional<swift::String>& title);
+    swift::Optional<::NitroDatePicker::NativeDatePickerButton> getPositiveButton();
+    void setPositiveButton(const swift::Optional<::NitroDatePicker::NativeDatePickerButton>& positiveButton);
+    swift::Optional<::NitroDatePicker::NativeDatePickerButton> getNegativeButton();
+    void setNegativeButton(const swift::Optional<::NitroDatePicker::NativeDatePickerButton>& negativeButton);
+    swift::Optional<::NitroDatePicker::NativeDatePickerButton> getNeutralButton();
+    void setNeutralButton(const swift::Optional<::NitroDatePicker::NativeDatePickerButton>& neutralButton);
+    swift::Optional<swift::String> getTestID();
+    void setTestID(const swift::Optional<swift::String>& testID);
     // Methods
-    ::NitroDatePicker::ListenerSubscription addOnValueChangedListener(const Callback<void(double)>& listener);
+    ::NitroDatePicker::ListenerSubscription addOnPickerEventListener(const Callback<void(const ::NitroDatePicker::NativeDatePickerEvent&)>& listener);
     // Constructor
     static ::NitroDatePicker::HybridNativeDatePickerViewSpec_cxx constructor();
 

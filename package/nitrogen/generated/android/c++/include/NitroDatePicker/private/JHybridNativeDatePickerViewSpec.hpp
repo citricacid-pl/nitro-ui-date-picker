@@ -21,9 +21,11 @@
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroDatePicker/private/JDatePickerThemeVariant.hpp>
+#include <NitroDatePicker/private/JNativeDatePickerButton.hpp>
 #include <NitroDatePicker/private/JListenerSubscription.hpp>
-#include <NitroDatePicker/private/JCallback_void_double.hpp>
+#include <NitroDatePicker/private/JCallback_void_NativeDatePickerEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroDatePicker/private/JNativeDatePickerEvent.hpp>
 #include <NitroDatePicker/private/JHybridNativeDatePickerViewSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -97,10 +99,28 @@ namespace margelo::nitro::datepicker {
     void setThemeVariant(const jni::local_ref<JOptional<JDatePickerThemeVariant>>& themeVariant);
     jni::local_ref<JOptional<jni::JDouble>> getAccentColor();
     void setAccentColor(const jni::local_ref<JOptional<jni::JDouble>>& accentColor);
+    jni::local_ref<JOptional<jni::JDouble>> getTextColor();
+    void setTextColor(const jni::local_ref<JOptional<jni::JDouble>>& textColor);
+    jni::local_ref<JOptional<jni::JString>> getTimeZoneName();
+    void setTimeZoneName(const jni::local_ref<JOptional<jni::JString>>& timeZoneName);
+    jni::local_ref<JOptional<jni::JDouble>> getTimeZoneOffsetInMinutes();
+    void setTimeZoneOffsetInMinutes(const jni::local_ref<JOptional<jni::JDouble>>& timeZoneOffsetInMinutes);
+    jni::local_ref<JOptional<jni::JDouble>> getFirstDayOfWeek();
+    void setFirstDayOfWeek(const jni::local_ref<JOptional<jni::JDouble>>& firstDayOfWeek);
+    jni::local_ref<JOptional<jni::JString>> getTitle();
+    void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
+    jni::local_ref<JOptional<JNativeDatePickerButton>> getPositiveButton();
+    void setPositiveButton(const jni::local_ref<JOptional<JNativeDatePickerButton>>& positiveButton);
+    jni::local_ref<JOptional<JNativeDatePickerButton>> getNegativeButton();
+    void setNegativeButton(const jni::local_ref<JOptional<JNativeDatePickerButton>>& negativeButton);
+    jni::local_ref<JOptional<JNativeDatePickerButton>> getNeutralButton();
+    void setNeutralButton(const jni::local_ref<JOptional<JNativeDatePickerButton>>& neutralButton);
+    jni::local_ref<JOptional<jni::JString>> getTestID();
+    void setTestID(const jni::local_ref<JOptional<jni::JString>>& testID);
 
   public:
     // Methods
-    jni::local_ref<JListenerSubscription> addOnValueChangedListener(const jni::local_ref<JCallback<margelo::nitro::datepicker::JCallback_void_double::JavaPart>>& listener);
+    jni::local_ref<JListenerSubscription> addOnPickerEventListener(const jni::local_ref<JCallback<margelo::nitro::datepicker::JCallback_void_NativeDatePickerEvent::JavaPart>>& listener);
 
   public:
     // Constructor and static members

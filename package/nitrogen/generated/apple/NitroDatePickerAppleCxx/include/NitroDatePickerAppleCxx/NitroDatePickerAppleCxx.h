@@ -45,8 +45,14 @@ namespace NitroDatePicker { class DatePickerDisplay; }
 namespace swift { class String; }
 // Forward declaration of `DatePickerThemeVariant` to properly resolve imports.
 namespace NitroDatePicker { class DatePickerThemeVariant; }
+// Forward declaration of `NativeDatePickerButton` to properly resolve imports.
+namespace NitroDatePicker { class NativeDatePickerButton; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace NitroDatePicker { class ListenerSubscription; }
+// Forward declaration of `DatePickerEventType` to properly resolve imports.
+namespace NitroDatePicker { class DatePickerEventType; }
+// Forward declaration of `NativeDatePickerEvent` to properly resolve imports.
+namespace NitroDatePicker { class NativeDatePickerEvent; }
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpecSwift; }
@@ -96,8 +102,10 @@ namespace margelo::nitro::datepicker::swift_bridge {
   using Callback_void = Callback<void()>;
   Result<void, margelo::nitro::datepicker::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
   Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::datepicker::swift_bridge::ResultTag>()> closure);
-  using Callback_void_double = Callback<void(double)>;
-  Result<void, margelo::nitro::datepicker::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
-  Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::datepicker::swift_bridge::ResultTag>(double param0)> closure);
+  using Callback_void___NitroDatePicker__NativeDatePickerEvent = Callback<void(const ::NitroDatePicker::NativeDatePickerEvent&)>;
+  Result<void, margelo::nitro::datepicker::swift_bridge::ResultTag> callSync_Callback_void___NitroDatePicker__NativeDatePickerEvent(const Callback_void___NitroDatePicker__NativeDatePickerEvent& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___NitroDatePicker__NativeDatePickerEvent(const Callback_void___NitroDatePicker__NativeDatePickerEvent& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___NitroDatePicker__NativeDatePickerEvent(const Callback_void___NitroDatePicker__NativeDatePickerEvent& callback, const void* NON_NULL param0);
+  Callback_void___NitroDatePicker__NativeDatePickerEvent create_Callback_void___NitroDatePicker__NativeDatePickerEvent(std::function<Result<void, margelo::nitro::datepicker::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using Result_void_ = Result<void*, margelo::nitro::datepicker::swift_bridge::ResultTag>;
 } // namespace margelo::nitro::datepicker::swift_bridge

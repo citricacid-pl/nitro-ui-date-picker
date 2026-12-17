@@ -19,8 +19,8 @@ The example app's **Modes** tab shows a time spinner with 15-minute steps betwee
 
 | Platform | Status |
 | --- | --- |
-| iOS 16+ | ✅ All display styles and modes, limits, locale, minute steps, `disabled`, `themeVariant` and `accentColor`. Tested on the iPhone 17 simulator (iOS 27). |
-| Android 8+ | ✅ All display styles and modes, limits, locale, minute steps, `disabled`, `is24Hour` and `themeVariant`. Tested on an Android 17 emulator; not yet on a physical device. |
+| iOS 16+ | ✅ All display styles and modes, limits, locale, minute steps, time zones, `disabled`, `themeVariant`, `accentColor` and `textColor`. Tested on the iPhone 17 simulator (iOS 27). |
+| Android 8+ | ✅ All display styles and modes, limits, locale, minute steps, time zones, `disabled`, `is24Hour`, `themeVariant`, `textColor` and dialog buttons. Tested on an Android 17 emulator; not yet on a physical device. |
 
 ## Requirements
 
@@ -58,7 +58,7 @@ export function DeliveryDate() {
     <View layout={{ padding: 16 }}>
       <DatePicker
         value={date}
-        onChange={setDate}
+        onValueChange={(_, date) => setDate(date)}
         mode="date"
         display="inline"
         minimumDate={new Date()}
@@ -71,14 +71,17 @@ export function DeliveryDate() {
 }
 ```
 
-`DatePicker` is controlled: it shows `value` and reports the user's choice through `onChange`. Setting `value` from JavaScript never fires `onChange`. The picker sizes itself from its native content; `layout` props override that size. It also accepts NitroUI's shared view props (`layout`, `style`, `gestureRecognizers`).
+`DatePicker` is controlled: it shows `value` and reports the user's choice through `onValueChange` or `onChange`. Setting `value` from JavaScript never fires them. The picker sizes itself from its native content; `layout` props override that size. It also accepts NitroUI's shared view props (`layout`, `style`, `gestureRecognizers`).
 
 ## Props
 
 | Prop | Type | Default | `@react-native-community/datetimepicker` |
 | --- | --- | --- | --- |
 | `value` | `Date` | required | Same. |
-| `onChange` | `(date: Date) => void` | – | `onChange(event, date)`. Here you get the date only, and only for user changes. Android dismissals don't produce events. |
+| `onValueChange` | `(event, date: Date) => void` | – | Same: called when the user picks a date. `event.nativeEvent` has `timestamp` and `utcOffset` (in minutes). |
+| `onDismiss` | `() => void` | – | Same: called when a `compact` picker closes. On Android only when nothing was picked, on iOS every time the popover closes. |
+| `onNeutralButtonPress` | `() => void` | – | Same: Android only. |
+| `onChange` | `(event, date: Date) => void` | – | Same: one callback for all of the above, with `event.type` `'set'`, `'dismissed'` or `'neutralButtonPressed'`. The three specific callbacks replace it for their events. |
 | `mode` | `'date' \| 'time' \| 'datetime'` | `'date'` | Same values. `datetime` also works on Android here: the date part sits above the time part, or the two buttons sit side by side for `compact`. `countdown` isn't supported yet. |
 | `display` | `'default' \| 'compact' \| 'inline' \| 'spinner'` | `'default'` | Uses the iOS names on both platforms. On Android `inline` shows the calendar or clock (`calendar` / `clock` in RN), and `compact` is a button that opens the platform dialog (RN's Android `default`). |
 | `minimumDate` | `Date` | – | Same. |
@@ -89,9 +92,16 @@ export function DeliveryDate() {
 | `is24Hour` | `boolean` | device setting | Same: Android only. iOS takes the clock format from the locale. |
 | `themeVariant` | `'light' \| 'dark'` | app appearance | iOS-only in RN; here on both platforms. On iOS the popover of `compact` follows the app's appearance. |
 | `accentColor` | `ColorValue` | system tint | Same: iOS only. On Android the pickers use the platform theme's accent color. |
+| `textColor` | `ColorValue` | platform color | Text color of `spinner`. iOS-only in RN; here also on Android 10+. |
+| `timeZoneName` | `string` (IANA, e.g. `'Europe/Warsaw'`) | device time zone | Same. |
+| `timeZoneOffsetInMinutes` | `number` | – | Same. Prefer `timeZoneName`, which follows daylight saving time. Passing both throws, as in RN. |
+| `firstDayOfWeek` | `0`–`6` (0 is Sunday) | from the locale | Same: Android only. |
+| `positiveButton`, `negativeButton`, `neutralButton` | `{ label?: string, textColor?: ColorValue }` | platform buttons, no neutral one | Same: Android only, in the `compact` dialogs. |
+| `title` | `string` | – | Android only, in the `compact` dialogs. |
+| `testID` | `string` | – | `accessibilityIdentifier` on iOS. On Android the resource id, also in the date dialog. |
 | `layout`, `style`, … | NitroUI shared view props | – | Replace RN's `style`. |
 
-Not yet supported from the RN API: `timeZoneOffsetInMinutes` / `timeZoneName`, `textColor`, `countdown` mode, and the Android dialog button options.
+Not supported from the RN API: `countdown` mode, the imperative `DateTimePickerAndroid` and the Material 3 options. See [Migrating](#migrating).
 
 ### iOS display styles
 
@@ -109,6 +119,62 @@ Not yet supported from the RN API: `timeZoneOffsetInMinutes` / `timeZoneName`, `
 | `default`, `inline` | Embedded `DatePicker` (calendar) and `TimePicker` (clock) |
 | `spinner` | The same widgets in spinner mode (Holo theme) |
 | `compact` | A button with the formatted value that opens `DatePickerDialog` / `TimePickerDialog`. The dialogs use the platform's light or dark theme, not the app's Material Components theme. |
+
+## Migrating
+
+### From `@react-native-community/datetimepicker`
+
+Most props keep their names and meaning. This is the same screen before and after:
+
+```tsx
+// React Native
+import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker'
+
+const onChange = (event: DateTimePickerEvent, date?: Date) => {
+  setShow(false)
+  if (event.type === 'set' && date) setDate(date)
+}
+
+<Button title={date.toDateString()} onPress={() => setShow(true)} />
+{show && <DateTimePicker value={date} onChange={onChange} timeZoneName="Europe/Warsaw" />}
+```
+
+```tsx
+// NitroUI
+import { DatePicker, type DateTimePickerEvent } from 'nitro-ui-date-picker'
+
+const onChange = (event: DateTimePickerEvent, date: Date) => {
+  if (event.type === 'set') setDate(date)
+}
+
+<DatePicker value={date} onChange={onChange} display="compact" timeZoneName="Europe/Warsaw" />
+```
+
+What differs:
+
+| React Native | Here |
+| --- | --- |
+| Default export `DateTimePicker` | Named export `DatePicker`. The event types keep their names: `DateTimePickerEvent` and `DateTimePickerChangeEvent`. |
+| On Android, rendering the component opens a dialog | The picker is a view on both platforms. Use `display="compact"` for a button that opens the dialog, and drop the `show` state. |
+| `DateTimePickerAndroid.open()` / `dismiss()` | Not available. Use `display="compact"`. |
+| `display="calendar"` / `"clock"` (Android) | `display="inline"` |
+| `date` in `onChange` is `Date \| undefined` | Always a `Date` |
+| `onChange` is deprecated in favor of `onValueChange`, `onDismiss` and `onNeutralButtonPress` | All four work, and `onChange` isn't deprecated. A specific callback replaces `onChange` for its event, as in RN. |
+| `title` needs `design="material"` | Works with the platform dialogs |
+| `textColor` is iOS only | Also works on Android 10+ |
+| `style` | `layout` and `style` of NitroUI |
+| `mode="countdown"`, `design`, `initialInputMode`, `fullscreen`, `startOnYearSelection`, `onError` | Not supported |
+
+### From 0.1 to 0.2
+
+`onChange` now receives the event first, as in React Native. Passing a state setter directly no longer works:
+
+```diff
+- <DatePicker value={date} onChange={setDate} />
++ <DatePicker value={date} onValueChange={(_, date) => setDate(date)} />
+```
+
+`onChange={(event, date) => …}` works too. It is also called when a `compact` picker closes, so check `event.type === 'set'` before you react to a new date.
 
 ## Repository layout
 
@@ -138,7 +204,7 @@ After changing the spec in `package/src/specs/`, run `bun run specs` in `package
 ## Roadmap
 
 - Test on physical Android devices.
-- `countdown` mode, time zones, `textColor`; consider `MaterialDatePicker` for `compact` on Android.
+- `countdown` mode; consider `MaterialDatePicker` for `compact` on Android.
 
 ## Changelog
 

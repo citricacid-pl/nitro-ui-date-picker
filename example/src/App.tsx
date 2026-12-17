@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { DatePicker } from 'nitro-ui-date-picker'
+import { DatePicker, type DateTimePickerEvent } from 'nitro-ui-date-picker'
 import { Platform } from 'nitro-ui-core'
 import { isLiquidGlassSupported, LiquidGlassView } from 'nitro-ui-glass'
 import { Linking } from 'nitro-links'
@@ -23,7 +23,7 @@ function HomeScreen() {
       <Text fontSize={22} color={colorScheme === 'dark' ? 'white' : 'black'} numberOfLines={1} iosRenderer="core-text">Inline calendar</Text>
       <DatePicker
         value={date}
-        onChange={setDate}
+        onChange={(_, date) => setDate(date)}
         mode="date"
         display="inline"
         locale="en-US"
@@ -57,7 +57,7 @@ function ExploreScreen() {
       <Text fontSize={22} color={colorScheme === 'dark' ? 'white' : 'black'} numberOfLines={1} iosRenderer="core-text">Delivery date</Text>
       <DatePicker
         value={delivery}
-        onChange={setDelivery}
+        onChange={(_, date) => setDelivery(date)}
         mode="date"
         display="spinner"
         minimumDate={range.min}
@@ -106,6 +106,13 @@ function ModesScreen() {
   const [moment, setMoment] = useState(() => new Date(limits.now.getTime() + DAY))
   const [date, setDate] = useState(() => new Date())
   const [locked] = useState(() => new Date())
+  const [call, setCall] = useState(() => new Date())
+  const [lastEvent, setLastEvent] = useState('none')
+  const [tinted, setTinted] = useState(() => new Date())
+  const onCallChange = (event: DateTimePickerEvent, date: Date) => {
+    setLastEvent(`${event.type}, UTC${event.nativeEvent.utcOffset >= 0 ? '+' : ''}${event.nativeEvent.utcOffset / 60}`)
+    if (event.type === 'set') setCall(date)
+  }
   return (
     <ScrollView layout={{ alignSelf: 'stretch' }} contentInsetAdjustmentBehavior="never">
       <ScrollViewContent
@@ -120,7 +127,7 @@ function ModesScreen() {
         <Section title="Time, 15-minute steps, 9 AM–5 PM" value={`Time: ${time.toLocaleTimeString('en-US', timeFormat)}`}>
           <DatePicker
             value={time}
-            onChange={setTime}
+            onChange={(_, date) => setTime(date)}
             mode="time"
             display="spinner"
             minuteInterval={15}
@@ -136,7 +143,7 @@ function ModesScreen() {
         >
           <DatePicker
             value={moment}
-            onChange={setMoment}
+            onChange={(_, date) => setMoment(date)}
             mode="datetime"
             display="compact"
             minimumDate={limits.now}
@@ -149,7 +156,7 @@ function ModesScreen() {
         <Section title="Compact date, dark, orange accent" value={`Date: ${date.toLocaleDateString('en-US')}`}>
           <DatePicker
             value={date}
-            onChange={setDate}
+            onChange={(_, date) => setDate(date)}
             mode="date"
             display="compact"
             themeVariant="dark"
@@ -160,6 +167,37 @@ function ModesScreen() {
         </Section>
         <Section title="Disabled" value="Taps do nothing">
           <DatePicker value={locked} mode="date" display="compact" disabled locale="en-US" layout={{ marginTop: 8 }} />
+        </Section>
+        <Section title="Tokyo time, custom dialog on Android" value={`Last event: ${lastEvent}`}>
+          <DatePicker
+            value={call}
+            onChange={onCallChange}
+            mode="datetime"
+            display="compact"
+            minimumDate={limits.now}
+            timeZoneName="Asia/Tokyo"
+            firstDayOfWeek={1}
+            title="Call with Tokyo"
+            positiveButton={{ label: 'Save' }}
+            negativeButton={{ label: 'Close', textColor: 'red' }}
+            neutralButton={{ label: 'Clear', textColor: 'gray' }}
+            testID="tokyo-call"
+            locale="en-US"
+            layout={{ marginTop: 8 }}
+          />
+          <Text color={0x666666ff} layout={{ marginTop: 8 }} numberOfLines={1} iosRenderer="core-text">{call.toISOString()}</Text>
+        </Section>
+        <Section title="Text color, UTC-10" value={tinted.toISOString()}>
+          <DatePicker
+            value={tinted}
+            onValueChange={(_, date) => setTinted(date)}
+            mode="datetime"
+            display="spinner"
+            textColor="#d9480f"
+            timeZoneOffsetInMinutes={-600}
+            locale="en-US"
+            layout={{ marginTop: 8, alignSelf: 'stretch' }}
+          />
         </Section>
       </ScrollViewContent>
     </ScrollView>

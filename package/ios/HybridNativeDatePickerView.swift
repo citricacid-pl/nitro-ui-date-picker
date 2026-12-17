@@ -13,7 +13,7 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
-  private var listeners: [UUID: any Callback<Double, Void>] = [:]
+  private var listeners: [UUID: any Callback<NativeDatePickerEvent, Void>] = [:]
 
   override init() throws {
     let picker = PickerView()
@@ -25,7 +25,12 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
       Self.measure(picker, width: width, widthMode: widthMode, height: height, heightMode: heightMode)
     })
     try super.init()
-    picker.addAction(UIAction { [weak self] _ in self?.userChangedValue() }, for: .valueChanged)
+    picker.addAction(UIAction { [weak self, weak picker] _ in
+      self?.emit(.set)
+      picker?.checkNaturalSize()
+    }, for: .valueChanged)
+    // Sent when the popover of the compact style closes, also after a date was picked.
+    picker.addAction(UIAction { [weak self] _ in self?.emit(.dismissed) }, for: .editingDidEnd)
     // The measured size is kept until the node is dirty.
     picker.onNaturalSizeChanged = { [weak self] in self?.invalidateLayout() }
   }
@@ -53,6 +58,7 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
       case .inline: view.preferredDatePickerStyle = .inline
       case .spinner: view.preferredDatePickerStyle = .wheels
       }
+      applyTextColor()
       layoutNode.markDirty()
     }
   }
@@ -64,6 +70,7 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
       guard date != view.date else { return }
       // Programmatic changes do not send .valueChanged, so no event is emitted.
       view.setDate(date, animated: false)
+      (view as? PickerView)?.checkNaturalSize()
     }
   }
 
@@ -112,6 +119,71 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
     didSet { view.tintColor = accentColor.map(Self.color(rgba:)) }
   }
 
+  var textColor: Double? {
+    didSet {
+      guard textColor != oldValue else { return }
+      applyTextColor()
+    }
+  }
+
+  var timeZoneName: String? {
+    didSet {
+      guard timeZoneName != oldValue else { return }
+      applyTimeZone()
+    }
+  }
+
+  var timeZoneOffsetInMinutes: Double? {
+    didSet {
+      guard timeZoneOffsetInMinutes != oldValue else { return }
+      applyTimeZone()
+    }
+  }
+
+  var testID: String? {
+    didSet { view.accessibilityIdentifier = testID }
+  }
+
+  // Android only.
+  var firstDayOfWeek: Double?
+  var title: String?
+  var positiveButton: NativeDatePickerButton?
+  var negativeButton: NativeDatePickerButton?
+  var neutralButton: NativeDatePickerButton?
+
+  /// UIKit has no public API for the color of the wheels, so this sets the same key as React Native's picker.
+  private func applyTextColor() {
+    // The other styles don't support it: they would mix the color with their own.
+    let color = display == .spinner ? textColor.map(Self.color(rgba:)) : nil
+    guard color != nil || hasTextColor else { return }
+    view.setValue(color ?? UIColor.label, forKey: "textColor")
+    // Otherwise today's row keeps its own color.
+    view.setValue(color == nil, forKey: "highlightsToday")
+    hasTextColor = color != nil
+  }
+
+  private var hasTextColor = false
+
+  private func applyTimeZone() {
+    var timeZone: TimeZone?
+    if let timeZoneName {
+      timeZone = TimeZone(identifier: timeZoneName)
+      if timeZone == nil {
+        NSLog("[nitro-ui-date-picker] Unknown time zone \"%@\". Using the device's.", timeZoneName)
+      }
+    } else if let timeZoneOffsetInMinutes {
+      timeZone = TimeZone(secondsFromGMT: Int(timeZoneOffsetInMinutes * 60))
+    }
+    // A loaded calendar keeps its visible month, and UIKit throws if that month is outside the limits in the new
+    // time zone. So the limits are set again after the change.
+    view.minimumDate = nil
+    view.maximumDate = nil
+    view.timeZone = timeZone
+    view.minimumDate = minimumDate.map { Date(timeIntervalSince1970: $0 / 1000) }
+    view.maximumDate = maximumDate.map { Date(timeIntervalSince1970: $0 / 1000) }
+    layoutNode.markDirty()
+  }
+
   /// Unpacks an unsigned 32-bit 0xRRGGBBAA sRGB number.
   private static func color(rgba: Double) -> UIColor {
     let value = UInt32(truncatingIfNeeded: Int64(rgba))
@@ -121,7 +193,7 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
 
   // MARK: Events
 
-  func addOnValueChangedListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
+  func addOnPickerEventListener(listener: any Callback<NativeDatePickerEvent, Void>) throws -> ListenerSubscription {
     let id = UUID()
     listeners[id] = listener
     let remove: any Callback<(), Void> = .native { [weak self] in
@@ -130,11 +202,12 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
     return ListenerSubscription(remove: remove)
   }
 
-  private func userChangedValue() {
-    let value = self.value
+  private func emit(_ type: DatePickerEventType) {
+    let utcOffset = Double((view.timeZone ?? .current).secondsFromGMT(for: view.date)) / 60
+    let event = NativeDatePickerEvent(type: type, timestamp: value, utcOffset: utcOffset)
     for listener in Array(listeners.values) {
       do {
-        try listener.callSync(value)
+        try listener.callSync(event)
       } catch {
         UIErrorHandler.report(error)
       }
@@ -185,6 +258,11 @@ private final class PickerView: UIDatePicker {
 
   override func layoutSubviews() {
     super.layoutSubviews()
+    checkNaturalSize()
+  }
+
+  /// Asks for a new measurement if the content needs another size, such as a wider date in `compact`.
+  func checkNaturalSize() {
     // The picker's own subviews are laid out after this, and only then does the natural size change.
     DispatchQueue.main.async { [weak self] in
       guard let self, self.window != nil, let measuredSize = self.measuredSize else { return }

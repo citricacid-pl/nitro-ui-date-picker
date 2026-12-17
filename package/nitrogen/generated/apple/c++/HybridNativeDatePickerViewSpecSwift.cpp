@@ -106,12 +106,84 @@ namespace margelo::nitro::datepicker {
     return _swiftPart.setAccentColor(accentColor);
   }
 
+  swift::Optional<double> HybridNativeDatePickerViewSpecSwift::getTextColor() {
+    return _swiftPart.getTextColor();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setTextColor(const swift::Optional<double>& textColor) {
+    return _swiftPart.setTextColor(textColor);
+  }
+
+  swift::Optional<swift::String> HybridNativeDatePickerViewSpecSwift::getTimeZoneName() {
+    return _swiftPart.getTimeZoneName();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setTimeZoneName(const swift::Optional<swift::String>& timeZoneName) {
+    return _swiftPart.setTimeZoneName(timeZoneName);
+  }
+
+  swift::Optional<double> HybridNativeDatePickerViewSpecSwift::getTimeZoneOffsetInMinutes() {
+    return _swiftPart.getTimeZoneOffsetInMinutes();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setTimeZoneOffsetInMinutes(const swift::Optional<double>& timeZoneOffsetInMinutes) {
+    return _swiftPart.setTimeZoneOffsetInMinutes(timeZoneOffsetInMinutes);
+  }
+
+  swift::Optional<double> HybridNativeDatePickerViewSpecSwift::getFirstDayOfWeek() {
+    return _swiftPart.getFirstDayOfWeek();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setFirstDayOfWeek(const swift::Optional<double>& firstDayOfWeek) {
+    return _swiftPart.setFirstDayOfWeek(firstDayOfWeek);
+  }
+
+  swift::Optional<swift::String> HybridNativeDatePickerViewSpecSwift::getTitle() {
+    return _swiftPart.getTitle();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setTitle(const swift::Optional<swift::String>& title) {
+    return _swiftPart.setTitle(title);
+  }
+
+  swift::Optional<::NitroDatePicker::NativeDatePickerButton> HybridNativeDatePickerViewSpecSwift::getPositiveButton() {
+    return _swiftPart.getPositiveButton();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setPositiveButton(const swift::Optional<::NitroDatePicker::NativeDatePickerButton>& positiveButton) {
+    return _swiftPart.setPositiveButton(positiveButton);
+  }
+
+  swift::Optional<::NitroDatePicker::NativeDatePickerButton> HybridNativeDatePickerViewSpecSwift::getNegativeButton() {
+    return _swiftPart.getNegativeButton();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setNegativeButton(const swift::Optional<::NitroDatePicker::NativeDatePickerButton>& negativeButton) {
+    return _swiftPart.setNegativeButton(negativeButton);
+  }
+
+  swift::Optional<::NitroDatePicker::NativeDatePickerButton> HybridNativeDatePickerViewSpecSwift::getNeutralButton() {
+    return _swiftPart.getNeutralButton();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setNeutralButton(const swift::Optional<::NitroDatePicker::NativeDatePickerButton>& neutralButton) {
+    return _swiftPart.setNeutralButton(neutralButton);
+  }
+
+  swift::Optional<swift::String> HybridNativeDatePickerViewSpecSwift::getTestID() {
+    return _swiftPart.getTestID();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setTestID(const swift::Optional<swift::String>& testID) {
+    return _swiftPart.setTestID(testID);
+  }
+
   // Methods
 
-  ::NitroDatePicker::ListenerSubscription HybridNativeDatePickerViewSpecSwift::addOnValueChangedListener(const Callback<void(double)>& listener) {
+  ::NitroDatePicker::ListenerSubscription HybridNativeDatePickerViewSpecSwift::addOnPickerEventListener(const Callback<void(const ::NitroDatePicker::NativeDatePickerEvent&)>& listener) {
     auto __result = ([&](const void* listener) {
       return receiveSwiftResult<::NitroDatePicker::ListenerSubscription>([&](const void* __onResult) {
-        return _swiftPart.addOnValueChangedListener(listener, __onResult);
+        return _swiftPart.addOnPickerEventListener(listener, __onResult);
       });
     })(std::addressof(listener));
     if (__result.hasError()) [[unlikely]] {
@@ -143,7 +215,16 @@ namespace margelo::nitro::datepicker {
       clazz.registerHybridProperty("is24Hour", &HybridNativeDatePickerViewSpecSwift::getIs24Hour, &HybridNativeDatePickerViewSpecSwift::setIs24Hour);
       clazz.registerHybridProperty("themeVariant", &HybridNativeDatePickerViewSpecSwift::getThemeVariant, &HybridNativeDatePickerViewSpecSwift::setThemeVariant);
       clazz.registerHybridProperty("accentColor", &HybridNativeDatePickerViewSpecSwift::getAccentColor, &HybridNativeDatePickerViewSpecSwift::setAccentColor);
-      clazz.registerHybridMethod("addOnValueChangedListener", &HybridNativeDatePickerViewSpecSwift::addOnValueChangedListener);
+      clazz.registerHybridProperty("textColor", &HybridNativeDatePickerViewSpecSwift::getTextColor, &HybridNativeDatePickerViewSpecSwift::setTextColor);
+      clazz.registerHybridProperty("timeZoneName", &HybridNativeDatePickerViewSpecSwift::getTimeZoneName, &HybridNativeDatePickerViewSpecSwift::setTimeZoneName);
+      clazz.registerHybridProperty("timeZoneOffsetInMinutes", &HybridNativeDatePickerViewSpecSwift::getTimeZoneOffsetInMinutes, &HybridNativeDatePickerViewSpecSwift::setTimeZoneOffsetInMinutes);
+      clazz.registerHybridProperty("firstDayOfWeek", &HybridNativeDatePickerViewSpecSwift::getFirstDayOfWeek, &HybridNativeDatePickerViewSpecSwift::setFirstDayOfWeek);
+      clazz.registerHybridProperty("title", &HybridNativeDatePickerViewSpecSwift::getTitle, &HybridNativeDatePickerViewSpecSwift::setTitle);
+      clazz.registerHybridProperty("positiveButton", &HybridNativeDatePickerViewSpecSwift::getPositiveButton, &HybridNativeDatePickerViewSpecSwift::setPositiveButton);
+      clazz.registerHybridProperty("negativeButton", &HybridNativeDatePickerViewSpecSwift::getNegativeButton, &HybridNativeDatePickerViewSpecSwift::setNegativeButton);
+      clazz.registerHybridProperty("neutralButton", &HybridNativeDatePickerViewSpecSwift::getNeutralButton, &HybridNativeDatePickerViewSpecSwift::setNeutralButton);
+      clazz.registerHybridProperty("testID", &HybridNativeDatePickerViewSpecSwift::getTestID, &HybridNativeDatePickerViewSpecSwift::setTestID);
+      clazz.registerHybridMethod("addOnPickerEventListener", &HybridNativeDatePickerViewSpecSwift::addOnPickerEventListener);
       clazz.registerHybridConstructor(&HybridNativeDatePickerViewSpecSwift::constructor);
     });
     return hybridClass;

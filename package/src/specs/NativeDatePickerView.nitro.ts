@@ -4,6 +4,8 @@ import type { View } from 'nitro-ui-renderer/hybrids'
 import type { DatePickerDisplay } from './DatePickerDisplay'
 import type { DatePickerMode } from './DatePickerMode'
 import type { DatePickerThemeVariant } from './DatePickerThemeVariant'
+import type { NativeDatePickerButton } from './NativeDatePickerButton'
+import type { NativeDatePickerEvent } from './NativeDatePickerEvent'
 
 export * from '#nitro/NativeDatePickerView'
 
@@ -32,6 +34,24 @@ export declare class NativeDatePickerView extends View {
   themeVariant: DatePickerThemeVariant | undefined
   /** iOS: tint of the selection and controls, as an unsigned 32-bit 0xRRGGBBAA sRGB number. */
   accentColor: number | undefined
-  /** Observes changes the user makes. The value is in milliseconds since the Unix epoch. */
-  addOnValueChangedListener(listener: (value: number) => void): ListenerSubscription
+  /** Text color of the `spinner` display, as an unsigned 32-bit 0xRRGGBBAA sRGB number. Android 10 or newer. */
+  textColor: number | undefined
+  /** An IANA name such as `Europe/Warsaw`. `undefined` or an unknown name uses the device's time zone. */
+  timeZoneName: string | undefined
+  /** A fixed offset from UTC. Ignored when {@link timeZoneName} is set. */
+  timeZoneOffsetInMinutes: number | undefined
+  /** Android: first column of the calendar, from 0 (Sunday) to 6 (Saturday). `undefined` follows the locale. */
+  firstDayOfWeek: number | undefined
+  /** Android: title of the `compact` dialogs. */
+  title: string | undefined
+  /** Android: confirms the `compact` dialogs. */
+  positiveButton: NativeDatePickerButton | undefined
+  /** Android: cancels the `compact` dialogs. */
+  negativeButton: NativeDatePickerButton | undefined
+  /** Android: a third button of the `compact` dialogs. Shown only when it has a label. */
+  neutralButton: NativeDatePickerButton | undefined
+  /** `accessibilityIdentifier` on iOS, the resource id on Android. */
+  testID: string | undefined
+  /** Observes what the user does. Changes from JavaScript emit no events. */
+  addOnPickerEventListener(listener: (event: NativeDatePickerEvent) => void): ListenerSubscription
 }

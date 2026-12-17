@@ -1,15 +1,21 @@
 package com.margelo.nitro.datepicker
 
+import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.DialogInterface
 import android.content.res.Configuration
+import android.graphics.Color
+import android.os.Build
+import android.util.Log
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.DatePicker
 import android.widget.LinearLayout
@@ -25,6 +31,8 @@ import com.margelo.nitro.renderer.ViewState
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.SimpleTimeZone
+import java.util.TimeZone
 import android.text.format.DateFormat as AndroidDateFormat
 
 /**
@@ -43,7 +51,7 @@ private constructor(
   private val container: PickerContainer,
   override val nativeState: ViewState,
 ) : HybridNativeDatePickerViewSpec(), NativeView, ViewOperations by nativeState {
-  private val listeners = mutableListOf<Callback<(Double) -> Unit>>()
+  private val listeners = mutableListOf<Callback<(NativeDatePickerEvent) -> Unit>>()
   private val calendar: Calendar = Calendar.getInstance()
   private var datePicker: DatePicker? = null
   private var timePicker: TimePicker? = null
@@ -131,6 +139,47 @@ private constructor(
   /** iOS only. Android pickers take their accent color from the app theme. */
   override var accentColor: Double? = null
 
+  override var textColor: Double? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      rebuild()
+    }
+
+  override var timeZoneName: String? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      applyTimeZone()
+    }
+
+  override var timeZoneOffsetInMinutes: Double? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      applyTimeZone()
+    }
+
+  override var firstDayOfWeek: Double? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      rebuild()
+    }
+
+  // Read when a dialog opens.
+  override var title: String? = null
+  override var positiveButton: NativeDatePickerButton? = null
+  override var negativeButton: NativeDatePickerButton? = null
+  override var neutralButton: NativeDatePickerButton? = null
+
+  override var testID: String? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      applyTestID(container)
+    }
+
   // endregion
 
   // Declared after the properties: Kotlin runs initializers in order, and rebuild() reads them.
@@ -149,7 +198,7 @@ private constructor(
 
   // region Events
 
-  override fun addOnValueChangedListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {
+  override fun addOnPickerEventListener(listener: Callback<(NativeDatePickerEvent) -> Unit>): ListenerSubscription {
     listeners.add(listener)
     val remove: Callback<() -> Unit> =
       Callback.native {
@@ -183,8 +232,13 @@ private constructor(
     val clamped = millis.coerceIn(minimumDate?.toLong() ?: Long.MIN_VALUE, maximumDate?.toLong() ?: Long.MAX_VALUE)
     if (clamped != millis) calendar.timeInMillis = clamped
     syncWidgets()
-    val value = clamped.toDouble()
-    for (listener in listeners.toList()) listener.callOnUI(value)
+    emit(DatePickerEventType.SET)
+  }
+
+  private fun emit(type: DatePickerEventType) {
+    val utcOffset = calendar.timeZone.getOffset(calendar.timeInMillis) / 60_000.0
+    val event = NativeDatePickerEvent(type, value, utcOffset)
+    for (listener in listeners.toList()) listener.callOnUI(event)
   }
 
   // endregion
@@ -242,6 +296,8 @@ private constructor(
           picker.init(calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]) { _, year, month, day ->
             onDatePicked(year, month, day)
           }
+          applyFirstDayOfWeek(picker)
+          applyTextColor(picker)
           container.addView(picker, wrapContent())
         }
       }
@@ -249,6 +305,7 @@ private constructor(
         timePicker = TimePicker(context).also { picker ->
           picker.setIs24HourView(uses24Hour(context))
           if (display == DatePickerDisplay.SPINNER && interval > 1) steppedMinuteWheel = stepMinuteWheel(picker)
+          applyTextColor(picker)
           picker.setOnTimeChangedListener { _, hour, minute -> onTimePicked(hour, minute) }
           container.addView(picker, wrapContent())
         }
@@ -266,8 +323,82 @@ private constructor(
     // Reset first so that a new minimum above the old maximum (or the reverse) is accepted.
     picker.minDate = DEFAULT_MIN_DATE
     picker.maxDate = DEFAULT_MAX_DATE
-    maximumDate?.let { picker.maxDate = it.toLong() }
-    minimumDate?.let { picker.minDate = it.toLong() }
+    maximumDate?.let { picker.maxDate = toDeviceTimeZone(it) }
+    minimumDate?.let { picker.minDate = toDeviceTimeZone(it) }
+  }
+
+  private fun applyTimeZone() {
+    calendar.timeZone = resolvedTimeZone()
+    applyLimits()
+    syncWidgets()
+  }
+
+  private fun resolvedTimeZone(): TimeZone {
+    timeZoneName?.let { name ->
+      // getTimeZone returns GMT for names it does not know.
+      val zone = TimeZone.getTimeZone(name)
+      if (zone.id != "GMT" || name == "GMT") return zone
+      Log.w("nitro-ui-date-picker", "Unknown time zone \"$name\". Using the device's.")
+      return TimeZone.getDefault()
+    }
+    return timeZoneOffsetInMinutes?.let { SimpleTimeZone((it * 60_000).toInt(), "GMT") } ?: TimeZone.getDefault()
+  }
+
+  /**
+   * The framework pickers read their limits in the device's time zone. Returns the moment that has the same date and
+   * time there as [millis] has in the picker's time zone.
+   */
+  private fun toDeviceTimeZone(millis: Double): Long {
+    val source = Calendar.getInstance(calendar.timeZone).apply { timeInMillis = millis.toLong() }
+    if (source.timeZone == TimeZone.getDefault()) return source.timeInMillis
+    return Calendar.getInstance().run {
+      clear()
+      set(
+        source[Calendar.YEAR], source[Calendar.MONTH], source[Calendar.DAY_OF_MONTH],
+        source[Calendar.HOUR_OF_DAY], source[Calendar.MINUTE], source[Calendar.SECOND],
+      )
+      timeInMillis
+    }
+  }
+
+  /** JavaScript counts days from 0 (Sunday), [Calendar] from 1. */
+  private fun applyFirstDayOfWeek(picker: DatePicker) {
+    val day = firstDayOfWeek?.toInt() ?: return
+    if (day in 0..6) picker.firstDayOfWeek = day + 1
+  }
+
+  /** Colors the wheels of a spinner. NumberPicker has no API for it before Android 10. */
+  private fun applyTextColor(view: View) {
+    val color = textColor ?: return
+    if (display != DatePickerDisplay.SPINNER || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+    if (view is NumberPicker) {
+      view.textColor = argb(color)
+    } else if (view is ViewGroup) {
+      for (index in 0 until view.childCount) applyTextColor(view.getChildAt(index))
+    }
+  }
+
+  /** Converts an unsigned 32-bit 0xRRGGBBAA number to Android's 0xAARRGGBB. */
+  private fun argb(rgba: Double): Int {
+    val value = rgba.toLong()
+    return Color.argb((value and 0xFF).toInt(), (value shr 24 and 0xFF).toInt(), (value shr 16 and 0xFF).toInt(), (value shr 8 and 0xFF).toInt())
+  }
+
+  /**
+   * Lets UI Automator (Maestro, Appium) find the view by resource id. The view's tag is not an option: NitroUI keeps
+   * its [ViewState] there.
+   */
+  private fun applyTestID(view: View) {
+    val id = testID
+    view.accessibilityDelegate =
+      if (id == null) null
+      else
+        object : View.AccessibilityDelegate() {
+          override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.viewIdResourceName = id
+          }
+        }
   }
 
   /**
@@ -306,14 +437,14 @@ private constructor(
       val locale = resolvedLocale()
       var textChanged = false
       dateButton?.let { button ->
-        val text = DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(calendar.time)
+        val text = format(DateFormat.getDateInstance(DateFormat.MEDIUM, locale))
         if (button.text.toString() != text) {
           button.text = text
           textChanged = true
         }
       }
       timeButton?.let { button ->
-        val text = timeFormat(locale).format(calendar.time)
+        val text = format(timeFormat(locale))
         if (button.text.toString() != text) {
           button.text = text
           textChanged = true
@@ -324,6 +455,11 @@ private constructor(
     } finally {
       isApplying = false
     }
+  }
+
+  private fun format(format: DateFormat): String {
+    format.timeZone = calendar.timeZone
+    return format.format(calendar.time)
   }
 
   /** The locale's short time format, with the clock [is24Hour] asks for. */
@@ -366,32 +502,71 @@ private constructor(
     // An accessibility service can click a disabled button.
     if (disabled) return
     val context = dialogContext()
+    var handled = false
     val dialog =
       DatePickerDialog(
         context,
         dialogTheme(context),
-        { _, year, month, day -> onDatePicked(year, month, day) },
+        { _, year, month, day ->
+          handled = true
+          onDatePicked(year, month, day)
+        },
         calendar[Calendar.YEAR],
         calendar[Calendar.MONTH],
         calendar[Calendar.DAY_OF_MONTH],
       )
-    maximumDate?.let { dialog.datePicker.maxDate = it.toLong() }
-    minimumDate?.let { dialog.datePicker.minDate = it.toLong() }
-    dialog.show()
+    maximumDate?.let { dialog.datePicker.maxDate = toDeviceTimeZone(it) }
+    minimumDate?.let { dialog.datePicker.minDate = toDeviceTimeZone(it) }
+    applyFirstDayOfWeek(dialog.datePicker)
+    applyTestID(dialog.datePicker)
+    // React Native's picker sets the tag here too, for Espresso and Detox.
+    dialog.datePicker.tag = testID
+    show(dialog, isHandled = { handled })
   }
 
   private fun openTimeDialog() {
     // An accessibility service can click a disabled button.
     if (disabled) return
     val context = dialogContext()
-    TimePickerDialog(
-      context,
-      dialogTheme(context),
-      { _, hour, minute -> onTimePicked(hour, minute) },
-      calendar[Calendar.HOUR_OF_DAY],
-      calendar[Calendar.MINUTE],
-      uses24Hour(context),
-    ).show()
+    var handled = false
+    val dialog =
+      TimePickerDialog(
+        context,
+        dialogTheme(context),
+        { _, hour, minute ->
+          handled = true
+          onTimePicked(hour, minute)
+        },
+        calendar[Calendar.HOUR_OF_DAY],
+        calendar[Calendar.MINUTE],
+        uses24Hour(context),
+      )
+    show(dialog, isHandled = { handled })
+  }
+
+  /** Applies the title and buttons, shows the dialog and emits its events. [isHandled] tells if a value was picked. */
+  private fun <T> show(dialog: T, isHandled: () -> Boolean) where T : AlertDialog, T : DialogInterface.OnClickListener {
+    title?.let { dialog.setTitle(it) }
+    // The framework dialogs handle their own positive and negative buttons, so only the labels change.
+    positiveButton?.label?.let { dialog.setButton(DialogInterface.BUTTON_POSITIVE, it, dialog) }
+    negativeButton?.label?.let { dialog.setButton(DialogInterface.BUTTON_NEGATIVE, it, dialog) }
+    var isNeutral = false
+    neutralButton?.label?.let { label ->
+      dialog.setButton(DialogInterface.BUTTON_NEUTRAL, label) { _, _ -> isNeutral = true }
+    }
+    dialog.setOnDismissListener {
+      if (isNeutral) emit(DatePickerEventType.NEUTRALBUTTONPRESSED) else if (!isHandled()) emit(DatePickerEventType.DISMISSED)
+    }
+    dialog.show()
+    // The buttons exist once the dialog is shown.
+    applyButtonColor(dialog, DialogInterface.BUTTON_POSITIVE, positiveButton)
+    applyButtonColor(dialog, DialogInterface.BUTTON_NEGATIVE, negativeButton)
+    applyButtonColor(dialog, DialogInterface.BUTTON_NEUTRAL, neutralButton)
+  }
+
+  private fun applyButtonColor(dialog: AlertDialog, which: Int, button: NativeDatePickerButton?) {
+    val color = button?.textColor ?: return
+    dialog.getButton(which)?.setTextColor(argb(color))
   }
 
   private fun resolvedLocale(): Locale = locale?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
