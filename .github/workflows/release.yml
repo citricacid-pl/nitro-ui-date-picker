@@ -40,8 +40,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Not `--status success`: GitHub's status filter can miss a run for
+          # several minutes after it has passed.
           passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
-            --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+            --commit "$GITHUB_SHA" --json conclusion \
+            --jq 'map(select(.conclusion == "success")) | length')
           if [ "$passed" = 0 ]; then
             echo "::error::No successful CI run for $GITHUB_SHA."
             exit 1
