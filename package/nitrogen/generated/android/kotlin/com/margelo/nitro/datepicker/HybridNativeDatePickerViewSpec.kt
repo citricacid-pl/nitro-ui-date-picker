@@ -95,10 +95,64 @@ abstract class HybridNativeDatePickerViewSpec: com.margelo.nitro.renderer.Hybrid
   @set:Keep
   abstract var accentColor: Double?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var textColor: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var timeZoneName: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var timeZoneOffsetInMinutes: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var firstDayOfWeek: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var title: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var positiveButton: NativeDatePickerButton?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var negativeButton: NativeDatePickerButton?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var neutralButton: NativeDatePickerButton?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var testID: String?
+
   // Methods
   @DoNotStrip
   @Keep
-  abstract fun addOnValueChangedListener(listener: Callback<(value: Double) -> Unit>): ListenerSubscription
+  abstract fun addOnPickerEventListener(listener: Callback<(event: NativeDatePickerEvent) -> Unit>): ListenerSubscription
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

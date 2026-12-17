@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+The API now matches `@react-native-community/datetimepicker` more closely.
+
+- **Breaking:** `onChange` is called with `(event, date)` instead of `(date)`, and also when a `compact` picker closes or the neutral button is pressed. See [Migrating](https://github.com/citricacid-pl/nitro-ui-date-picker#from-01-to-02).
+- New callbacks `onValueChange`, `onDismiss` and `onNeutralButtonPress`.
+- New props `timeZoneName`, `timeZoneOffsetInMinutes`, `textColor` (with `spinner`) and `testID`.
+- iOS: `compact` is measured again when the date changes. Before, a wider date fell back to a shorter format.
+- Android: new props `positiveButton`, `negativeButton`, `neutralButton`, `title` and `firstDayOfWeek`.
+
 ## 0.1.3 - 2026-12-15
 
 - iOS: the picker is measured again when the text size (Dynamic Type) changes while the app is running. Before, `compact` was clipped until the app restarted.

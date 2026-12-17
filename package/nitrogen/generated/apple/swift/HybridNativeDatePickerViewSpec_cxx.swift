@@ -234,11 +234,92 @@ public final class HybridNativeDatePickerViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.accentColor = accentColor
   }
 
+  public final func getTextColor() -> Double? {
+    let value = __implementation.textColor
+    return value
+  }
+
+  public final func setTextColor(textColor: Double?) -> Void {
+    __implementation.textColor = textColor
+  }
+
+  public final func getTimeZoneName() -> String? {
+    let value = __implementation.timeZoneName
+    return value
+  }
+
+  public final func setTimeZoneName(timeZoneName: String?) -> Void {
+    __implementation.timeZoneName = timeZoneName
+  }
+
+  public final func getTimeZoneOffsetInMinutes() -> Double? {
+    let value = __implementation.timeZoneOffsetInMinutes
+    return value
+  }
+
+  public final func setTimeZoneOffsetInMinutes(timeZoneOffsetInMinutes: Double?) -> Void {
+    __implementation.timeZoneOffsetInMinutes = timeZoneOffsetInMinutes
+  }
+
+  public final func getFirstDayOfWeek() -> Double? {
+    let value = __implementation.firstDayOfWeek
+    return value
+  }
+
+  public final func setFirstDayOfWeek(firstDayOfWeek: Double?) -> Void {
+    __implementation.firstDayOfWeek = firstDayOfWeek
+  }
+
+  public final func getTitle() -> String? {
+    let value = __implementation.title
+    return value
+  }
+
+  public final func setTitle(title: String?) -> Void {
+    __implementation.title = title
+  }
+
+  public final func getPositiveButton() -> NativeDatePickerButton? {
+    let value = __implementation.positiveButton
+    return value
+  }
+
+  public final func setPositiveButton(positiveButton: NativeDatePickerButton?) -> Void {
+    __implementation.positiveButton = positiveButton
+  }
+
+  public final func getNegativeButton() -> NativeDatePickerButton? {
+    let value = __implementation.negativeButton
+    return value
+  }
+
+  public final func setNegativeButton(negativeButton: NativeDatePickerButton?) -> Void {
+    __implementation.negativeButton = negativeButton
+  }
+
+  public final func getNeutralButton() -> NativeDatePickerButton? {
+    let value = __implementation.neutralButton
+    return value
+  }
+
+  public final func setNeutralButton(neutralButton: NativeDatePickerButton?) -> Void {
+    __implementation.neutralButton = neutralButton
+  }
+
+  public final func getTestID() -> String? {
+    let value = __implementation.testID
+    return value
+  }
+
+  public final func setTestID(testID: String?) -> Void {
+    __implementation.testID = testID
+  }
+
   // Methods
 
-  public final func addOnValueChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+  public final func addOnPickerEventListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
-      let value = try __implementation.addOnValueChangedListener(listener: listener.load(as: margelo.nitro.datepicker.swift_bridge.Callback_void_double.self))
+      let value = try __implementation.addOnPickerEventListener(listener: listener.load(as: margelo.nitro.datepicker.swift_bridge.Callback_void___NitroDatePicker__NativeDatePickerEvent.self))
       withUnsafePointer(to: value) { pointer in
         margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
       }

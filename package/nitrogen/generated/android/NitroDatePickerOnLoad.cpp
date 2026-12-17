@@ -9,13 +9,13 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroDatePicker/private/JHybridNativeDatePickerViewSpec.hpp>
 #include <NitroDatePicker/private/JCallback_void.hpp>
-#include <NitroDatePicker/private/JCallback_void_double.hpp>
+#include <NitroDatePicker/private/JCallback_void_NativeDatePickerEvent.hpp>
 
 namespace margelo::nitro::datepicker {
   void registerAllNatives() {
     margelo::nitro::datepicker::JHybridNativeDatePickerViewSpec::CxxPart::registerNatives();
     margelo::nitro::datepicker::JCallback_void::registerNatives();
-    margelo::nitro::datepicker::JCallback_void_double::registerNatives();
+    margelo::nitro::datepicker::JCallback_void_NativeDatePickerEvent::registerNatives();
 
     HybridClassRegistry::registerHybridClass("datepicker.NativeDatePickerView", JHybridNativeDatePickerViewSpec::Class::get());
   }

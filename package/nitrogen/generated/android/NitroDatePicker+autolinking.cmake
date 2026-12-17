@@ -14,12 +14,15 @@ target_include_directories(NitroDatePicker PRIVATE
 target_sources(NitroDatePicker PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroDatePickerOnLoad.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_double.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_NativeDatePickerEvent.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDatePickerDisplay.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDatePickerEventType.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDatePickerMode.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDatePickerThemeVariant.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNativeDatePickerViewSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeDatePickerButton.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeDatePickerEvent.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroDatePickerCxxModule.cpp"
 )
 

@@ -15,9 +15,11 @@
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroDatePicker/private/JDatePickerThemeVariant.hpp>
+#include <NitroDatePicker/private/JNativeDatePickerButton.hpp>
 #include <NitroDatePicker/private/JListenerSubscription.hpp>
-#include <NitroDatePicker/private/JCallback_void_double.hpp>
+#include <NitroDatePicker/private/JCallback_void_NativeDatePickerEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroDatePicker/private/JNativeDatePickerEvent.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -44,7 +46,16 @@ namespace margelo::nitro::datepicker {
       clazz.registerHybridProperty("is24Hour", &JHybridNativeDatePickerViewSpec::getIs24Hour, &JHybridNativeDatePickerViewSpec::setIs24Hour);
       clazz.registerHybridProperty("themeVariant", &JHybridNativeDatePickerViewSpec::getThemeVariant, &JHybridNativeDatePickerViewSpec::setThemeVariant);
       clazz.registerHybridProperty("accentColor", &JHybridNativeDatePickerViewSpec::getAccentColor, &JHybridNativeDatePickerViewSpec::setAccentColor);
-      clazz.registerHybridMethod("addOnValueChangedListener", &JHybridNativeDatePickerViewSpec::addOnValueChangedListener);
+      clazz.registerHybridProperty("textColor", &JHybridNativeDatePickerViewSpec::getTextColor, &JHybridNativeDatePickerViewSpec::setTextColor);
+      clazz.registerHybridProperty("timeZoneName", &JHybridNativeDatePickerViewSpec::getTimeZoneName, &JHybridNativeDatePickerViewSpec::setTimeZoneName);
+      clazz.registerHybridProperty("timeZoneOffsetInMinutes", &JHybridNativeDatePickerViewSpec::getTimeZoneOffsetInMinutes, &JHybridNativeDatePickerViewSpec::setTimeZoneOffsetInMinutes);
+      clazz.registerHybridProperty("firstDayOfWeek", &JHybridNativeDatePickerViewSpec::getFirstDayOfWeek, &JHybridNativeDatePickerViewSpec::setFirstDayOfWeek);
+      clazz.registerHybridProperty("title", &JHybridNativeDatePickerViewSpec::getTitle, &JHybridNativeDatePickerViewSpec::setTitle);
+      clazz.registerHybridProperty("positiveButton", &JHybridNativeDatePickerViewSpec::getPositiveButton, &JHybridNativeDatePickerViewSpec::setPositiveButton);
+      clazz.registerHybridProperty("negativeButton", &JHybridNativeDatePickerViewSpec::getNegativeButton, &JHybridNativeDatePickerViewSpec::setNegativeButton);
+      clazz.registerHybridProperty("neutralButton", &JHybridNativeDatePickerViewSpec::getNeutralButton, &JHybridNativeDatePickerViewSpec::setNeutralButton);
+      clazz.registerHybridProperty("testID", &JHybridNativeDatePickerViewSpec::getTestID, &JHybridNativeDatePickerViewSpec::setTestID);
+      clazz.registerHybridMethod("addOnPickerEventListener", &JHybridNativeDatePickerViewSpec::addOnPickerEventListener);
       clazz.registerHybridConstructor(&JHybridNativeDatePickerViewSpec::constructor);
     });
     return hybridClass;
@@ -183,10 +194,91 @@ namespace margelo::nitro::datepicker {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* accentColor */)>("setAccentColor");
     __method(_javaPart, CxxPart::getClass(), accentColor);
   }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridNativeDatePickerViewSpec::getTextColor() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getTextColor");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setTextColor(const jni::local_ref<JOptional<jni::JDouble>>& textColor) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* textColor */)>("setTextColor");
+    __method(_javaPart, CxxPart::getClass(), textColor);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridNativeDatePickerViewSpec::getTimeZoneName() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTimeZoneName");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setTimeZoneName(const jni::local_ref<JOptional<jni::JString>>& timeZoneName) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* timeZoneName */)>("setTimeZoneName");
+    __method(_javaPart, CxxPart::getClass(), timeZoneName);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridNativeDatePickerViewSpec::getTimeZoneOffsetInMinutes() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getTimeZoneOffsetInMinutes");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setTimeZoneOffsetInMinutes(const jni::local_ref<JOptional<jni::JDouble>>& timeZoneOffsetInMinutes) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* timeZoneOffsetInMinutes */)>("setTimeZoneOffsetInMinutes");
+    __method(_javaPart, CxxPart::getClass(), timeZoneOffsetInMinutes);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridNativeDatePickerViewSpec::getFirstDayOfWeek() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getFirstDayOfWeek");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setFirstDayOfWeek(const jni::local_ref<JOptional<jni::JDouble>>& firstDayOfWeek) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* firstDayOfWeek */)>("setFirstDayOfWeek");
+    __method(_javaPart, CxxPart::getClass(), firstDayOfWeek);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridNativeDatePickerViewSpec::getTitle() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTitle");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setTitle(const jni::local_ref<JOptional<jni::JString>>& title) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* title */)>("setTitle");
+    __method(_javaPart, CxxPart::getClass(), title);
+  }
+  jni::local_ref<JOptional<JNativeDatePickerButton>> JHybridNativeDatePickerViewSpec::getPositiveButton() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JNativeDatePickerButton>>()>("getPositiveButton");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setPositiveButton(const jni::local_ref<JOptional<JNativeDatePickerButton>>& positiveButton) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JNativeDatePickerButton>> /* positiveButton */)>("setPositiveButton");
+    __method(_javaPart, CxxPart::getClass(), positiveButton);
+  }
+  jni::local_ref<JOptional<JNativeDatePickerButton>> JHybridNativeDatePickerViewSpec::getNegativeButton() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JNativeDatePickerButton>>()>("getNegativeButton");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setNegativeButton(const jni::local_ref<JOptional<JNativeDatePickerButton>>& negativeButton) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JNativeDatePickerButton>> /* negativeButton */)>("setNegativeButton");
+    __method(_javaPart, CxxPart::getClass(), negativeButton);
+  }
+  jni::local_ref<JOptional<JNativeDatePickerButton>> JHybridNativeDatePickerViewSpec::getNeutralButton() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JNativeDatePickerButton>>()>("getNeutralButton");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setNeutralButton(const jni::local_ref<JOptional<JNativeDatePickerButton>>& neutralButton) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JNativeDatePickerButton>> /* neutralButton */)>("setNeutralButton");
+    __method(_javaPart, CxxPart::getClass(), neutralButton);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridNativeDatePickerViewSpec::getTestID() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTestID");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setTestID(const jni::local_ref<JOptional<jni::JString>>& testID) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* testID */)>("setTestID");
+    __method(_javaPart, CxxPart::getClass(), testID);
+  }
 
   // Methods
-  jni::local_ref<JListenerSubscription> JHybridNativeDatePickerViewSpec::addOnValueChangedListener(const jni::local_ref<JCallback<margelo::nitro::datepicker::JCallback_void_double::JavaPart>>& listener) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::datepicker::JCallback_void_double::JavaPart>> /* listener */)>("addOnValueChangedListener");
+  jni::local_ref<JListenerSubscription> JHybridNativeDatePickerViewSpec::addOnPickerEventListener(const jni::local_ref<JCallback<margelo::nitro::datepicker::JCallback_void_NativeDatePickerEvent::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::datepicker::JCallback_void_NativeDatePickerEvent::JavaPart>> /* listener */)>("addOnPickerEventListener");
     auto __result = __method(_javaPart, CxxPart::getClass(), listener);
     return __result;
   }

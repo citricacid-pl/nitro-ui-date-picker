@@ -1,8 +1,11 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { processColor, registerView, viewPropsSetters, type ColorValue, type SharedViewProps } from 'nitro-ui-renderer'
 import type { DatePickerDisplay } from './specs/DatePickerDisplay'
+import type { DatePickerEventType } from './specs/DatePickerEventType'
 import type { DatePickerMode } from './specs/DatePickerMode'
 import type { DatePickerThemeVariant } from './specs/DatePickerThemeVariant'
+import type { NativeDatePickerButton } from './specs/NativeDatePickerButton'
+import type { NativeDatePickerEvent } from './specs/NativeDatePickerEvent'
 import { NativeDatePickerView } from './specs/NativeDatePickerView.nitro'
 
 type HostProps = Omit<SharedViewProps, 'children'> & {
@@ -17,6 +20,15 @@ type HostProps = Omit<SharedViewProps, 'children'> & {
   is24Hour?: boolean
   themeVariant?: DatePickerThemeVariant
   accentColor?: number
+  textColor?: number
+  timeZoneName?: string
+  timeZoneOffsetInMinutes?: number
+  firstDayOfWeek?: number
+  title?: string
+  positiveButton?: NativeDatePickerButton
+  negativeButton?: NativeDatePickerButton
+  neutralButton?: NativeDatePickerButton
+  testID?: string
 }
 
 declare module 'nitro-ui-renderer' {
@@ -38,14 +50,58 @@ const DatePickerHost = registerView('NitroDatePicker', () => new NativeDatePicke
   is24Hour: (view, is24Hour) => { view.is24Hour = is24Hour },
   themeVariant: (view, variant) => { view.themeVariant = variant },
   accentColor: (view, color) => { view.accentColor = color },
+  textColor: (view, color) => { view.textColor = color },
+  timeZoneName: (view, name) => { view.timeZoneName = name },
+  timeZoneOffsetInMinutes: (view, offset) => { view.timeZoneOffsetInMinutes = offset },
+  firstDayOfWeek: (view, day) => { view.firstDayOfWeek = day },
+  title: (view, title) => { view.title = title },
+  positiveButton: (view, button) => { view.positiveButton = button },
+  negativeButton: (view, button) => { view.negativeButton = button },
+  neutralButton: (view, button) => { view.neutralButton = button },
+  testID: (view, testID) => { view.testID = testID },
 })
+
+/** The event of `onValueChange`. */
+export interface DateTimePickerChangeEvent {
+  nativeEvent: {
+    /** The picked date in milliseconds since the Unix epoch. */
+    timestamp: number
+    /** Offset of the picker's time zone from UTC at that date, in minutes. */
+    utcOffset: number
+  }
+}
+
+/** The event of `onChange`. Check `type` to tell a picked date from a closed picker. */
+export interface DateTimePickerEvent extends DateTimePickerChangeEvent {
+  type: DatePickerEventType
+}
+
+/** A button of the Android `compact` dialogs. */
+export interface DatePickerButton {
+  label?: string
+  textColor?: ColorValue
+}
 
 /** Props for {@link DatePicker}, modeled on `@react-native-community/datetimepicker`. */
 export interface DatePickerProps extends Omit<SharedViewProps, 'children'> {
   /** The selected date. The picker is controlled: update it in `onChange`. */
   value: Date
-  /** Called when the user picks a new date. */
-  onChange?: (date: Date) => void
+  /**
+   * Called when the user picks a date (`event.type` is `'set'`), closes the `compact` picker (`'dismissed'`) or presses
+   * the Android dialog's neutral button (`'neutralButtonPressed'`). For the last two, `date` is the current value.
+   *
+   * Prefer `onValueChange`, `onDismiss` and `onNeutralButtonPress`: React Native deprecates `onChange` in their favor.
+   *
+   * On iOS `'dismissed'` follows every closed popover, also after a date was picked. On Android it means that the
+   * dialog was closed without picking. `onValueChange`, `onDismiss` and `onNeutralButtonPress` replace it for their events.
+   */
+  onChange?: (event: DateTimePickerEvent, date: Date) => void
+  /** Called when the user picks a date. `onChange` then gets no `'set'` events. */
+  onValueChange?: (event: DateTimePickerChangeEvent, date: Date) => void
+  /** Called when the `compact` picker closes. `onChange` then gets no `'dismissed'` events. */
+  onDismiss?: () => void
+  /** Android only: called for {@link neutralButton}. `onChange` then gets no `'neutralButtonPressed'` events. */
+  onNeutralButtonPress?: () => void
   /** Defaults to `'date'`. */
   mode?: DatePickerMode
   /** Defaults to `'default'`, the platform's choice for the mode. */
@@ -67,11 +123,72 @@ export interface DatePickerProps extends Omit<SharedViewProps, 'children'> {
   themeVariant?: DatePickerThemeVariant
   /** iOS only: tint of the selection and controls. On Android the app theme's accent color applies. */
   accentColor?: ColorValue
+  /** Text color of the `spinner` display. On Android it needs Android 10 or newer. */
+  textColor?: ColorValue
+  /**
+   * The time zone the picker shows, as an IANA name such as `Europe/Warsaw`. Defaults to the device's, also for unknown
+   * names. Can't be combined with {@link timeZoneOffsetInMinutes}.
+   */
+  timeZoneName?: string
+  /** The time zone as a fixed offset from UTC. Prefer {@link timeZoneName}, which follows daylight saving time. */
+  timeZoneOffsetInMinutes?: number
+  /** Android only: the calendar's first column, from 0 (Sunday) to 6 (Saturday). Defaults to the locale's. */
+  firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  /** Android only: title of the `compact` dialogs. */
+  title?: string
+  /** Android only: label and color of the `compact` dialogs' confirm button. */
+  positiveButton?: DatePickerButton
+  /** Android only: label and color of the `compact` dialogs' cancel button. */
+  negativeButton?: DatePickerButton
+  /** Android only: adds a third button to the `compact` dialogs. It needs a label. */
+  neutralButton?: DatePickerButton
+  /** Identifies the picker in UI tests: `accessibilityIdentifier` on iOS, the resource id on Android. */
+  testID?: string
+}
+
+function optionalColor(color: ColorValue | undefined): number | undefined {
+  return color === undefined ? undefined : processColor(color)
+}
+
+function nativeButton(button: DatePickerButton | undefined): NativeDatePickerButton | undefined {
+  return button && { label: button.label, textColor: optionalColor(button.textColor) }
+}
+
+function emit(props: DatePickerProps, { type, timestamp, utcOffset }: NativeDatePickerEvent) {
+  const nativeEvent = { timestamp, utcOffset }
+  // As in React Native, a specific callback replaces `onChange` for its event.
+  if (type === 'set' && props.onValueChange) {
+    props.onValueChange({ nativeEvent }, new Date(timestamp))
+  } else if (type === 'dismissed' && props.onDismiss) {
+    props.onDismiss()
+  } else if (type === 'neutralButtonPressed' && props.onNeutralButtonPress) {
+    props.onNeutralButtonPress()
+  } else {
+    props.onChange?.({ type, nativeEvent }, new Date(timestamp))
+  }
 }
 
 /** A native date and time picker. */
 export function DatePicker(props: DatePickerProps) {
-  const { value, onChange, minimumDate, maximumDate, accentColor, ...rest } = props
+  const {
+    value,
+    onChange,
+    onValueChange,
+    onDismiss,
+    onNeutralButtonPress,
+    minimumDate,
+    maximumDate,
+    accentColor,
+    textColor,
+    positiveButton,
+    negativeButton,
+    neutralButton,
+    ...rest
+  } = props
+  // `!= null` because JavaScript callers may pass null, as in React Native.
+  if (props.timeZoneName != null && props.timeZoneOffsetInMinutes != null) {
+    throw new Error('DatePicker: `timeZoneName` and `timeZoneOffsetInMinutes` cannot be specified at the same time.')
+  }
   const committedProps = useRef(props)
 
   useLayoutEffect(() => {
@@ -82,9 +199,7 @@ export function DatePicker(props: DatePickerProps) {
     if (view === null) {
       return
     }
-    const subscription = view.addOnValueChangedListener((ms) => {
-      committedProps.current.onChange?.(new Date(ms))
-    })
+    const subscription = view.addOnPickerEventListener((event) => emit(committedProps.current, event))
     return () => subscription.remove()
   }, [])
 
@@ -95,7 +210,13 @@ export function DatePicker(props: DatePickerProps) {
       value={value.getTime()}
       minimumDate={minimumDate?.getTime()}
       maximumDate={maximumDate?.getTime()}
-      accentColor={accentColor === undefined ? undefined : processColor(accentColor)}
+      accentColor={optionalColor(accentColor)}
+      textColor={optionalColor(textColor)}
+      timeZoneName={props.timeZoneName ?? undefined}
+      timeZoneOffsetInMinutes={props.timeZoneOffsetInMinutes ?? undefined}
+      positiveButton={nativeButton(positiveButton)}
+      negativeButton={nativeButton(negativeButton)}
+      neutralButton={nativeButton(neutralButton)}
     />
   )
 }

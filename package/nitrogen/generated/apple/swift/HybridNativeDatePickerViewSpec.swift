@@ -25,9 +25,18 @@ public protocol HybridNativeDatePickerViewSpec_protocol: HybridNativeDatePickerV
   var is24Hour: Bool? { get set }
   var themeVariant: DatePickerThemeVariant? { get set }
   var accentColor: Double? { get set }
+  var textColor: Double? { get set }
+  var timeZoneName: String? { get set }
+  var timeZoneOffsetInMinutes: Double? { get set }
+  var firstDayOfWeek: Double? { get set }
+  var title: String? { get set }
+  var positiveButton: NativeDatePickerButton? { get set }
+  var negativeButton: NativeDatePickerButton? { get set }
+  var neutralButton: NativeDatePickerButton? { get set }
+  var testID: String? { get set }
 
   // Methods
-  func addOnValueChangedListener(listener: any Callback<(/* value */ Double), Void>) throws -> ListenerSubscription
+  func addOnPickerEventListener(listener: any Callback<(/* event */ NativeDatePickerEvent), Void>) throws -> ListenerSubscription
 
   // Static Properties
 
