@@ -43,6 +43,7 @@
 #include <NitroDatePicker/private/HybridNativeDatePickerViewSpec_cxx-Swift.hpp>
 #include <NitroDatePicker/private/DatePickerMode-Swift.hpp>
 #include <NitroDatePicker/private/DatePickerDisplay-Swift.hpp>
+#include <NitroDatePicker/private/DatePickerDesign-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroDatePicker/private/DatePickerThemeVariant-Swift.hpp>
@@ -50,3 +51,5 @@
 #include <NitroDatePicker/private/ListenerSubscription-Swift.hpp>
 #include <NitroDatePicker/private/DatePickerEventType-Swift.hpp>
 #include <NitroDatePicker/private/NativeDatePickerEvent-Swift.hpp>
+#include <NitroDatePicker/private/HybridNativeDateRangePickerViewSpec_cxx-Swift.hpp>
+#include <NitroDatePicker/private/NativeDateRange-Swift.hpp>

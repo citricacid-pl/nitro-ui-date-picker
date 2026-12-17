@@ -60,6 +60,8 @@ namespace margelo::nitro::datepicker {
     void setMode(::NitroDatePicker::DatePickerMode mode);
     ::NitroDatePicker::DatePickerDisplay getDisplay();
     void setDisplay(::NitroDatePicker::DatePickerDisplay display);
+    ::NitroDatePicker::DatePickerDesign getDesign();
+    void setDesign(::NitroDatePicker::DatePickerDesign design);
     double getValue();
     void setValue(double value);
     swift::Optional<double> getMinimumDate();

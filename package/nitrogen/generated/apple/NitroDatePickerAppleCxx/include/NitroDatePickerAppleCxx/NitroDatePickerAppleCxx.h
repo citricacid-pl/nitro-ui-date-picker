@@ -42,6 +42,8 @@ namespace NitroDatePicker { class HybridNativeDatePickerViewSpec_cxx; }
 namespace NitroDatePicker { class DatePickerMode; }
 // Forward declaration of `DatePickerDisplay` to properly resolve imports.
 namespace NitroDatePicker { class DatePickerDisplay; }
+// Forward declaration of `DatePickerDesign` to properly resolve imports.
+namespace NitroDatePicker { class DatePickerDesign; }
 namespace swift { class String; }
 // Forward declaration of `DatePickerThemeVariant` to properly resolve imports.
 namespace NitroDatePicker { class DatePickerThemeVariant; }
@@ -53,6 +55,10 @@ namespace NitroDatePicker { class ListenerSubscription; }
 namespace NitroDatePicker { class DatePickerEventType; }
 // Forward declaration of `NativeDatePickerEvent` to properly resolve imports.
 namespace NitroDatePicker { class NativeDatePickerEvent; }
+// Forward declaration of `HybridNativeDateRangePickerViewSpec_cxx` to properly resolve imports.
+namespace NitroDatePicker { class HybridNativeDateRangePickerViewSpec_cxx; }
+// Forward declaration of `NativeDateRange` to properly resolve imports.
+namespace NitroDatePicker { class NativeDateRange; }
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpecSwift; }
@@ -64,6 +70,8 @@ namespace margelo::nitro::renderer { class HybridGestureRecognizerSpecSwift; }
 // Forward declaration of `HybridNativeDatePickerViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::datepicker { class HybridNativeDatePickerViewSpecSwift; }
 #include <NitroModules/Promise.hpp>
+// Forward declaration of `HybridNativeDateRangePickerViewSpecSwift` to properly resolve imports.
+namespace margelo::nitro::datepicker { class HybridNativeDateRangePickerViewSpecSwift; }
 
 namespace margelo::nitro::datepicker::swift_bridge {
   using std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift>;
@@ -108,4 +116,17 @@ namespace margelo::nitro::datepicker::swift_bridge {
   void callAndForget_Callback_void___NitroDatePicker__NativeDatePickerEvent(const Callback_void___NitroDatePicker__NativeDatePickerEvent& callback, const void* NON_NULL param0);
   Callback_void___NitroDatePicker__NativeDatePickerEvent create_Callback_void___NitroDatePicker__NativeDatePickerEvent(std::function<Result<void, margelo::nitro::datepicker::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using Result_void_ = Result<void*, margelo::nitro::datepicker::swift_bridge::ResultTag>;
+  using std__shared_ptr_margelo__nitro__datepicker__HybridNativeDateRangePickerViewSpec_ = std::shared_ptr<margelo::nitro::datepicker::HybridNativeDateRangePickerViewSpecSwift>;
+  using std__weak_ptr_margelo__nitro__datepicker__HybridNativeDateRangePickerViewSpec_ = std::weak_ptr<margelo::nitro::datepicker::HybridNativeDateRangePickerViewSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__datepicker__HybridNativeDateRangePickerViewSpec_ weakify_std__shared_ptr_margelo__nitro__datepicker__HybridNativeDateRangePickerViewSpec_(const std__shared_ptr_margelo__nitro__datepicker__HybridNativeDateRangePickerViewSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__datepicker__HybridNativeDateRangePickerViewSpec_ create_std__shared_ptr_margelo__nitro__datepicker__HybridNativeDateRangePickerViewSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__datepicker__HybridNativeDateRangePickerViewSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NativeDateRangePickerView_to_View(const std__shared_ptr_margelo__nitro__datepicker__HybridNativeDateRangePickerViewSpec_& value);
+  using Callback_void___NitroDatePicker__NativeDateRange = Callback<void(const ::NitroDatePicker::NativeDateRange&)>;
+  Result<void, margelo::nitro::datepicker::swift_bridge::ResultTag> callSync_Callback_void___NitroDatePicker__NativeDateRange(const Callback_void___NitroDatePicker__NativeDateRange& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___NitroDatePicker__NativeDateRange(const Callback_void___NitroDatePicker__NativeDateRange& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___NitroDatePicker__NativeDateRange(const Callback_void___NitroDatePicker__NativeDateRange& callback, const void* NON_NULL param0);
+  Callback_void___NitroDatePicker__NativeDateRange create_Callback_void___NitroDatePicker__NativeDateRange(std::function<Result<void, margelo::nitro::datepicker::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
 } // namespace margelo::nitro::datepicker::swift_bridge

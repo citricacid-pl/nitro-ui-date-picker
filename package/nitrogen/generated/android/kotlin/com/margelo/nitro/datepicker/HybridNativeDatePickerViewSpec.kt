@@ -45,6 +45,12 @@ abstract class HybridNativeDatePickerViewSpec: com.margelo.nitro.renderer.Hybrid
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var design: DatePickerDesign
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var value: Double
 
   @get:DoNotStrip

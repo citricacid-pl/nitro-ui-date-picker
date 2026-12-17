@@ -14,18 +14,22 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
   private var listeners: [UUID: any Callback<NativeDatePickerEvent, Void>] = [:]
+  /// The last value from JavaScript or the user.
+  private var date: Date
 
   override init() throws {
     let picker = PickerView()
     picker.datePickerMode = .date
     picker.preferredDatePickerStyle = .automatic
     view = picker
+    date = picker.date
     // Capture the UIKit view, not self: the node holds this closure for its whole life.
     layoutNode = LayoutNode(measure: { width, widthMode, height, heightMode in
       Self.measure(picker, width: width, widthMode: widthMode, height: height, heightMode: heightMode)
     })
     try super.init()
     picker.addAction(UIAction { [weak self, weak picker] _ in
+      if let picker { self?.date = picker.date }
       self?.emit(.set)
       picker?.checkNaturalSize()
     }, for: .valueChanged)
@@ -45,11 +49,19 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   var mode: DatePickerMode = .date {
     didSet {
       guard mode != oldValue else { return }
+      // UIKit throws for a countdown in the compact or inline style, so the wheels come before the mode.
+      if mode == .countdown { applyStyle() }
       switch mode {
       case .date: view.datePickerMode = .date
       case .time: view.datePickerMode = .time
       case .datetime: view.datePickerMode = .dateAndTime
+      case .countdown: view.datePickerMode = .countDownTimer
       }
+      if oldValue == .countdown { applyStyle() }
+      // Switching to or from a countdown moves UIKit's date to another day.
+      applyLimits()
+      view.setDate(date, animated: false)
+      applyTextColor()
       layoutNode.markDirty()
     }
   }
@@ -57,21 +69,31 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   var display: DatePickerDisplay = .default {
     didSet {
       guard display != oldValue else { return }
-      switch display {
-      case .default: view.preferredDatePickerStyle = .automatic
-      case .compact: view.preferredDatePickerStyle = .compact
-      case .inline: view.preferredDatePickerStyle = .inline
-      case .spinner: view.preferredDatePickerStyle = .wheels
-      }
+      applyStyle()
       applyTextColor()
       layoutNode.markDirty()
+    }
+  }
+
+  /// Android only.
+  var design: DatePickerDesign = .default
+
+  /// Whether the picker shows wheels because of its props, not because UIKit chose them for `default`.
+  private var showsWheels: Bool { display == .spinner || mode == .countdown }
+
+  private func applyStyle() {
+    switch display {
+    case _ where showsWheels: view.preferredDatePickerStyle = .wheels
+    case .compact: view.preferredDatePickerStyle = .compact
+    case .inline: view.preferredDatePickerStyle = .inline
+    default: view.preferredDatePickerStyle = .automatic
     }
   }
 
   var value: Double {
     get { view.date.timeIntervalSince1970 * 1000 }
     set {
-      let date = Date(timeIntervalSince1970: newValue / 1000)
+      date = Date(timeIntervalSince1970: newValue / 1000)
       guard date != view.date else { return }
       // Programmatic changes do not send .valueChanged, so no event is emitted.
       view.setDate(date, animated: false)
@@ -80,11 +102,16 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   }
 
   var minimumDate: Double? {
-    didSet { view.minimumDate = minimumDate.map { Date(timeIntervalSince1970: $0 / 1000) } }
+    didSet { applyLimits() }
   }
 
   var maximumDate: Double? {
-    didSet { view.maximumDate = maximumDate.map { Date(timeIntervalSince1970: $0 / 1000) } }
+    didSet { applyLimits() }
+  }
+
+  private func applyLimits() {
+    view.minimumDate = minimumDate.map { Date(timeIntervalSince1970: $0 / 1000) }
+    view.maximumDate = maximumDate.map { Date(timeIntervalSince1970: $0 / 1000) }
   }
 
   var locale: String? {
@@ -159,7 +186,7 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
   /// UIKit has no public API for the color of the wheels, so this sets the same key as React Native's picker.
   private func applyTextColor() {
     // The other styles don't support it: they would mix the color with their own.
-    let color = display == .spinner ? textColor.map(Self.color(rgba:)) : nil
+    let color = showsWheels ? textColor.map(Self.color(rgba:)) : nil
     guard color != nil || hasTextColor else { return }
     view.setValue(color ?? UIColor.label, forKey: "textColor")
     // Otherwise today's row keeps its own color.
@@ -184,13 +211,12 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
     view.minimumDate = nil
     view.maximumDate = nil
     view.timeZone = timeZone
-    view.minimumDate = minimumDate.map { Date(timeIntervalSince1970: $0 / 1000) }
-    view.maximumDate = maximumDate.map { Date(timeIntervalSince1970: $0 / 1000) }
+    applyLimits()
     layoutNode.markDirty()
   }
 
   /// Unpacks an unsigned 32-bit 0xRRGGBBAA sRGB number.
-  private static func color(rgba: Double) -> UIColor {
+  static func color(rgba: Double) -> UIColor {
     let value = UInt32(truncatingIfNeeded: Int64(rgba))
     func channel(_ shift: UInt32) -> CGFloat { CGFloat((value >> shift) & 0xFF) / 255 }
     return UIColor(red: channel(24), green: channel(16), blue: channel(8), alpha: channel(0))
@@ -322,7 +348,14 @@ private final class PickerView: UIDatePicker {
     if isEnabled { super.accessibilityDecrement() }
   }
 
-  private var formattedDate: String {
+  private var formattedDate: String? {
+    if datePickerMode == .countDownTimer {
+      let formatter = DateComponentsFormatter()
+      formatter.calendar = calendar
+      formatter.allowedUnits = [.hour, .minute]
+      formatter.unitsStyle = .full
+      return formatter.string(from: countDownDuration)
+    }
     let formatter = DateFormatter()
     formatter.locale = locale ?? .current
     formatter.calendar = calendar

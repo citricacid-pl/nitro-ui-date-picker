@@ -1,6 +1,7 @@
 import { Android, iOS } from 'nitro-core'
 import type { ListenerSubscription } from 'nitro-ui-renderer'
 import type { View } from 'nitro-ui-renderer/hybrids'
+import type { DatePickerDesign } from './DatePickerDesign'
 import type { DatePickerDisplay } from './DatePickerDisplay'
 import type { DatePickerMode } from './DatePickerMode'
 import type { DatePickerThemeVariant } from './DatePickerThemeVariant'
@@ -16,7 +17,12 @@ export declare class NativeDatePickerView extends View {
   public constructor()
   mode: DatePickerMode
   display: DatePickerDisplay
-  /** The selected moment in milliseconds since the Unix epoch. Setting it does not emit a change event. */
+  /** Android: `material` opens the Material 3 dialogs from the `compact` display. */
+  design: DatePickerDesign
+  /**
+   * The selected moment in milliseconds since the Unix epoch. Setting it does not emit a change event. In `countdown`
+   * mode its hours and minutes in the picker's time zone are the duration.
+   */
   value: number
   /** In milliseconds since the Unix epoch. */
   minimumDate: number | undefined

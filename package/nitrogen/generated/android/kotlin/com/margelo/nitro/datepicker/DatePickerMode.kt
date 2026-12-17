@@ -18,7 +18,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 enum class DatePickerMode(@DoNotStrip @Keep val value: Int) {
   DATE(0),
   TIME(1),
-  DATETIME(2);
+  DATETIME(2),
+  COUNTDOWN(3);
 
   /**
    * Get the String value this DatePickerMode represents.
@@ -29,6 +30,7 @@ enum class DatePickerMode(@DoNotStrip @Keep val value: Int) {
         DATE -> "date"
         TIME -> "time"
         DATETIME -> "datetime"
+        COUNTDOWN -> "countdown"
       }
 
   override fun toString(): String = stringValue
@@ -43,6 +45,7 @@ enum class DatePickerMode(@DoNotStrip @Keep val value: Int) {
         "date" -> DATE
         "time" -> TIME
         "datetime" -> DATETIME
+        "countdown" -> COUNTDOWN
         else -> null
       }
   }
