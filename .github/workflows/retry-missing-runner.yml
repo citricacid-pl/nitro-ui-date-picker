@@ -30,16 +30,18 @@ jobs:
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           EVENT: ${{ github.event.workflow_run.event }}
         run: |
-          # A job that never got a runner is cancelled and has no runner name.
+          # A job that never got a runner is cancelled, with no runner name and no steps.
           only_missing_runners=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" --jq '
             [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")]
-            | length > 0 and all(.conclusion == "cancelled" and (.runner_name // "") == "")')
+            | length > 0 and all(.conclusion == "cancelled" and (.runner_name // "") == "" and (.steps | length) == 0)')
           if [ "$only_missing_runners" != true ]; then
             echo "Other jobs failed, or none did. Nothing to retry."
             exit 0
           fi
-          # CI cancels the older run of a branch, so retrying an outdated run would cancel the current one.
-          latest=$(gh run list --workflow ci.yml --branch "$BRANCH" --event "$EVENT" --limit 1 --json databaseId --jq '.[0].databaseId')
+          # CI cancels the older run of a ref, so retrying an outdated run would cancel the current one. Pushes and
+          # manual runs share the branch's ref. Pull requests have their own.
+          latest=$(gh run list --workflow ci.yml --branch "$BRANCH" --limit 50 --json databaseId,event --jq '
+            map(select((.event == "pull_request") == (env.EVENT == "pull_request"))) | .[0].databaseId')
           if [ "$latest" != "$RUN_ID" ]; then
             echo "Run $latest is newer. Nothing to retry."
             exit 0
