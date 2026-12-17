@@ -1,0 +1,20 @@
+appId: com.example.example
+name: Inline calendar
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      CASE: inline
+# Setting the value from JavaScript moves the picker but is not a change by the user.
+- tapOn: "Set from JS"
+- assertVisible: "Value: 2026-03-12 11:30"
+- assertVisible: "No changes"
+# Days are called "Friday, 20 March", "Friday, March 20" or "20 March 2026", depending on the platform and locale.
+- tapOn: ".*(20 March|March 20\\b).*"
+- assertVisible: "Value: 2026-03-20 11:30"
+- assertVisible: "Changed by user"
+# After maximumDate and before minimumDate.
+- tapOn: ".*(26 March|March 26\\b).*"
+- assertVisible: "Value: 2026-03-20 11:30"
+- tapOn: ".*(\\b0?4 March|March 4\\b).*"
+- assertVisible: "Value: 2026-03-20 11:30"

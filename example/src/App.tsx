@@ -9,6 +9,7 @@ import clockIcon from './assets/icons/clock.svg'
 import exploreIcon from './assets/icons/explore.svg'
 import homeIcon from './assets/icons/home.svg'
 import logo from './assets/logo.svg'
+import { TestsScreen } from './TestsScreen'
 
 const Tab = createBottomTabNavigator()
 // Android and iOS before 26 have no glass, so buttons get a plain background there.
@@ -211,6 +212,7 @@ export function App() {
         <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
         <Tab.Screen name="Explore" component={ExploreScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'safari' }, android: exploreIcon }) }} />
         <Tab.Screen name="Modes" component={ModesScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'clock' }, android: clockIcon }) }} />
+        <Tab.Screen name="Tests" component={TestsScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'checkmark.circle' }, android: clockIcon }) }} />
       </Tab.Navigator>
     </NavigationContainer>
   )

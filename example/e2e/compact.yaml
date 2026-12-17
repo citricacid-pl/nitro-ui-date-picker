@@ -1,0 +1,33 @@
+appId: com.example.example
+name: Compact date and time
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      CASE: compact
+- tapOn: "Mar 10, 2026"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: ".*20 March.*"
+      - tapOn: "Cancel"
+      - assertVisible: "Value: 2026-03-10 10:00"
+      - assertVisible: "No changes"
+      - tapOn: "Mar 10, 2026"
+- tapOn: ".*(20 March|March 20\\b).*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "OK"
+# iOS applies the date at once. A tap outside closes the popover.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "50%,95%"
+- assertVisible: "Value: 2026-03-20 10:00"
+- assertVisible: "Changed by user"
+- assertVisible: "Mar 20, 2026"

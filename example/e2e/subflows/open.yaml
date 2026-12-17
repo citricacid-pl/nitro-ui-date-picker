@@ -1,0 +1,10 @@
+# Opens the Tests tab with the picker named by CASE, set to 2026-03-10 10:00 UTC.
+appId: com.example.example
+---
+- launchApp
+- tapOn: "Tests"
+- tapOn: "case ${CASE}"
+- assertVisible:
+    id: "picker"
+- assertVisible: "Value: 2026-03-10 10:00"
+- assertVisible: "No changes"

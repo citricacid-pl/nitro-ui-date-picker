@@ -1,0 +1,82 @@
+appId: com.example.example
+name: Date spinner with limits
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      CASE: spinner
+# iOS: a tap on the row below (65%) or above (36%) the selected one moves the wheel there. The rows are not
+# accessibility elements, so the taps go by position in the picker.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "picker"
+          point: "58%,65%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-11 10:00"
+      - tapOn:
+          id: "picker"
+          point: "58%,65%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-12 10:00"
+# Android: Maestro's tap is too long for a NumberPicker, which takes it for the start of a drag, so these are swipes. They
+# move a wheel by several rows.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          from:
+            text: "11"
+          direction: UP
+          duration: 1000
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-12 10:00"
+- assertVisible: "Changed by user"
+# The wheel shows March 13, but maximumDate is March 12. In the date mode iOS may change the hour when it goes back to a limit.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "picker"
+          point: "58%,65%"
+      - waitForAnimationToEnd
+- assertVisible: "Value: 2026-03-12 .*"
+# Back down to minimumDate, March 9.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "picker"
+          point: "58%,36%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-11 .*"
+      - tapOn:
+          id: "picker"
+          point: "58%,36%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-10 .*"
+      - tapOn:
+          id: "picker"
+          point: "58%,36%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-09 .*"
+      - tapOn:
+          id: "picker"
+          point: "58%,36%"
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          from:
+            text: "11"
+          direction: DOWN
+          duration: 1000
+      - waitForAnimationToEnd
+- assertVisible: "Value: 2026-03-09 .*"

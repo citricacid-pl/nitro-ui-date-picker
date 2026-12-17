@@ -1,0 +1,20 @@
+appId: com.example.example
+name: Disabled picker
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      CASE: disabled
+# iOS shows a disabled picker to accessibility as one element without days, so tap by position.
+- tapOn:
+    id: "picker"
+    point: "50%,70%"
+- tapOn:
+    id: "picker"
+    point: "35%,70%"
+- assertVisible: "Value: 2026-03-10 10:00"
+- assertVisible: "No changes"
+# JavaScript can still change it.
+- tapOn: "Set from JS"
+- assertVisible: "Value: 2026-03-12 11:30"
+- assertVisible: "No changes"

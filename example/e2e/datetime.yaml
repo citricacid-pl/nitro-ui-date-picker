@@ -1,0 +1,43 @@
+appId: com.example.example
+name: Date and time spinner
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      CASE: datetime
+# iOS: a tap on the row below (65%) or above (36%) the selected one moves the wheel there. The rows are not
+# accessibility elements, so the taps go by position in the picker.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "picker"
+          point: "28%,65%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-11 10:00"
+      - tapOn:
+          id: "picker"
+          point: "68%,65%"
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-03-11 10:01"
+# Android: swipes, because Maestro's tap is too long for a NumberPicker. They move a wheel by several rows.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          from:
+            text: "Apr"
+          direction: UP
+          duration: 1000
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-(0[4-9]|1[0-2])-10 10:00"
+      - swipe:
+          from:
+            text: "01"
+          direction: UP
+          duration: 1000
+      - waitForAnimationToEnd
+      - assertVisible: "Value: 2026-(0[4-9]|1[0-2])-10 1[0-9]:(0[1-9]|[1-5][0-9])"
+- assertVisible: "Changed by user"
