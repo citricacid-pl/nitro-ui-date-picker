@@ -20,7 +20,7 @@ The [gallery](docs/gallery.md) shows every mode and display style, light and dar
 
 | Platform | Status |
 | --- | --- |
-| iOS 16+ | ✅ All display styles and modes, `DateRangePicker`, limits, locale, minute steps, time zones, `disabled`, `themeVariant`, `accentColor` and `textColor`. Tested on the iPhone 17 simulator (iOS 27). |
+| iOS 16+ | ✅ All display styles and modes, `DateRangePicker`, limits, locale, minute steps, time zones, `disabled`, `themeVariant`, `accentColor` and `textColor`. Tested on the iPhone 17 simulator (iOS 27) and, except for `DateRangePicker` and `countdown`, on an iPhone 12 mini (iOS 27.2). |
 | Android 8+ | ✅ All display styles and modes except `countdown`, `DateRangePicker`, the Material 3 dialogs, limits, locale, minute steps, time zones, `disabled`, `is24Hour`, `themeVariant`, `textColor` and dialog buttons. Tested on an Android 17 emulator; not yet on a physical device. |
 
 ## Requirements

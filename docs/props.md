@@ -12,9 +12,9 @@ The last column compares each prop with [`@react-native-community/datetimepicker
 | --- | --- | --- | --- |
 | `value` | `Date` | required | Same. |
 | `onValueChange` | `(event, date: Date) => void` | – | Same: called when the user picks a date. `event.nativeEvent` has `timestamp` and `utcOffset` (in minutes). |
-| `onDismiss` | `() => void` | – | Same: called when a `compact` picker closes. On Android only when nothing was picked, on iOS every time the popover closes. |
+| `onDismiss` | `() => void` | – | Differs on iOS: called every time the `compact` popover closes, also after a date was picked. On Android the same as in RN: called when the dialog closes and nothing was picked. |
 | `onNeutralButtonPress` | `() => void` | – | Same: Android only. |
-| `onChange` | `(event, date: Date) => void` | – | Same: one callback for all of the above, with `event.type` `'set'`, `'dismissed'` or `'neutralButtonPressed'`. RN deprecates it, so prefer the specific callbacks. The three specific callbacks replace it for their events. |
+| `onChange` | `(event, date: Date) => void` | – | Same, except for the iOS `'dismissed'` event, which follows `onDismiss`: one callback for all of the above, with `event.type` `'set'`, `'dismissed'` or `'neutralButtonPressed'`. RN deprecates it, so prefer the specific callbacks. The three specific callbacks replace it for their events. |
 | `mode` | `'date' \| 'time' \| 'datetime' \| 'countdown'` | `'date'` | Same values. `datetime` also works on Android here: the date part sits above the time part, or the two buttons sit side by side for `compact`. `countdown` is iOS only, as in RN. |
 | `display` | `'default' \| 'compact' \| 'inline' \| 'spinner'` | `'default'` | Uses the iOS names on both platforms. On Android `inline` shows the calendar or clock (`calendar` / `clock` in RN), and `compact` is a button that opens the platform dialog (RN's Android `default`). |
 | `design` | `'default' \| 'material'` | `'default'` | Same: Android only. Here it applies to the `compact` dialogs. |

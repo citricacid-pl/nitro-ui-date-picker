@@ -71,7 +71,7 @@ To pick a date and a time on Android, React Native needs two dialogs, one after 
 
 Handlers keep their signatures:
 
-- `onValueChange(event, date)`, `onDismiss()` and `onNeutralButtonPress()` work as in React Native. On iOS, `onDismiss` follows every closed `compact` popover, also after a date was picked. Don't use it to undo a choice.
+- `onValueChange(event, date)`, `onDismiss()` and `onNeutralButtonPress()` work as in React Native, with one difference: on iOS, `onDismiss` follows every closed `compact` popover, also after a date was picked. Don't use it to undo a choice.
 - `onChange(event, date)` still works, with `event.type` `'set'`, `'dismissed'` or `'neutralButtonPressed'`. React Native deprecates it, so prefer the specific callbacks. Each one replaces `onChange` for its event.
 
 ### 4. Check the props that differ
