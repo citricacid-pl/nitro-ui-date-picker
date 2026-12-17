@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { DatePicker, type DateTimePickerEvent } from 'nitro-ui-date-picker'
+import { DatePicker, DateRangePicker, type DateRange, type DateTimePickerEvent } from 'nitro-ui-date-picker'
 import { Platform } from 'nitro-ui-core'
 import { isLiquidGlassSupported, LiquidGlassView } from 'nitro-ui-glass'
 import { Linking } from 'nitro-links'
 import { createBottomTabNavigator, NavigationContainer } from 'nitro-ui-navigation'
 import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, Text, useColorScheme, useSafeAreaInsets, View } from 'nitro-ui-renderer'
+import calendarIcon from './assets/icons/calendar.svg'
 import clockIcon from './assets/icons/clock.svg'
 import exploreIcon from './assets/icons/explore.svg'
 import homeIcon from './assets/icons/home.svg'
@@ -205,6 +206,84 @@ function ModesScreen() {
   )
 }
 
+function RangeScreen() {
+  const insets = useSafeAreaInsets()
+  const [limits] = useState(() => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    return { min: today, max: new Date(today.getFullYear(), today.getMonth() + 6, today.getDate()) }
+  })
+  const [stay, setStay] = useState<DateRange>()
+  const [timer, setTimer] = useState(() => {
+    // The hours and minutes are the duration: 1 hour 30 minutes.
+    const duration = new Date()
+    duration.setHours(1, 30, 0, 0)
+    return duration
+  })
+  const [meeting, setMeeting] = useState(() => new Date(limits.min.getTime() + DAY + 10 * HOUR))
+  return (
+    <ScrollView layout={{ alignSelf: 'stretch' }} contentInsetAdjustmentBehavior="never">
+      <ScrollViewContent
+        layout={{
+          alignItems: 'center',
+          paddingTop: insets.top + 16,
+          paddingBottom: insets.bottom + 16,
+          paddingLeft: insets.left + 16,
+          paddingRight: insets.right + 16,
+        }}
+      >
+        <Section
+          title="Date range, next 6 months"
+          value={stay ? `${stay.startDate.toLocaleDateString('en-US')} – ${stay.endDate.toLocaleDateString('en-US')}` : 'Pick a start and an end date'}
+        >
+          <DateRangePicker
+            startDate={stay?.startDate}
+            endDate={stay?.endDate}
+            onChange={setStay}
+            minimumDate={limits.min}
+            maximumDate={limits.max}
+            title="Your stay"
+            testID="stay"
+            locale="en-US"
+            layout={Platform.select({ ios: { marginTop: 8, alignSelf: 'stretch' }, android: { marginTop: 8 } })}
+          />
+        </Section>
+        {Platform.OS === 'ios' ? (
+          <Section title="Countdown, 5-minute steps" value={`Duration: ${timer.getHours()} h ${timer.getMinutes()} min`}>
+            <DatePicker
+              value={timer}
+              onValueChange={(_, date) => setTimer(date)}
+              mode="countdown"
+              minuteInterval={5}
+              locale="en-US"
+              layout={{ marginTop: 8, alignSelf: 'stretch' }}
+            />
+          </Section>
+        ) : (
+          <Section
+            title="Material 3, date and time"
+            value={`Meeting: ${meeting.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`}
+          >
+            <DatePicker
+              value={meeting}
+              onValueChange={(_, date) => setMeeting(date)}
+              mode="datetime"
+              display="compact"
+              design="material"
+              minimumDate={limits.min}
+              maximumDate={limits.max}
+              title="Meeting"
+              testID="meeting"
+              locale="en-US"
+              layout={{ marginTop: 8 }}
+            />
+          </Section>
+        )}
+      </ScrollViewContent>
+    </ScrollView>
+  )
+}
+
 export function App() {
   return (
     <NavigationContainer>
@@ -213,6 +292,7 @@ export function App() {
         <Tab.Screen name="Explore" component={ExploreScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'safari' }, android: exploreIcon }) }} />
         <Tab.Screen name="Modes" component={ModesScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'clock' }, android: clockIcon }) }} />
         <Tab.Screen name="Tests" component={TestsScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'checkmark.circle' }, android: clockIcon }) }} />
+        <Tab.Screen name="Range" component={RangeScreen} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'calendar' }, android: calendarIcon }) }} />
       </Tab.Navigator>
     </NavigationContainer>
   )

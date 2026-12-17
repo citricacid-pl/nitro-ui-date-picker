@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 
 #include <NitroDatePicker/private/HybridNativeDatePickerViewSpecSwift.hpp>
+#include <NitroDatePicker/private/HybridNativeDateRangePickerViewSpecSwift.hpp>
 
 namespace margelo::nitro::datepicker {
   void registerHybridClasses() {
@@ -16,5 +17,6 @@ namespace margelo::nitro::datepicker {
     using namespace margelo::nitro::datepicker;
 
     HybridClassRegistry::registerHybridClass("datepicker.NativeDatePickerView", HybridNativeDatePickerViewSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("datepicker.NativeDateRangePickerView", HybridNativeDateRangePickerViewSpecSwift::Class::get());
   }
 } // namespace margelo::nitro::datepicker

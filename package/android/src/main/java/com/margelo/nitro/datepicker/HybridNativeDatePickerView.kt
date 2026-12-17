@@ -15,12 +15,15 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.DatePicker
 import android.widget.LinearLayout
 import android.widget.NumberPicker
 import android.widget.TimePicker
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.renderer.AndroidHost
@@ -41,7 +44,8 @@ import android.text.format.DateFormat as AndroidDateFormat
  * - `inline` and `default`: `DatePicker` (calendar) and `TimePicker` (clock) embedded in the view.
  * - `spinner`: the same widgets in spinner mode. The framework exposes no public style for spinner mode, so the
  *   widgets are created with a Holo theme, whose picker styles use spinners.
- * - `compact`: buttons showing the date and time that open `DatePickerDialog` and `TimePickerDialog`.
+ * - `compact`: buttons showing the date and time that open `DatePickerDialog` and `TimePickerDialog`, or the Material 3
+ *   dialogs when [design] asks for them.
  *
  * `datetime` shows the date part above the time part. The widgets are rebuilt when mode, display, locale, clock format
  * or theme change.
@@ -64,6 +68,9 @@ private constructor(
   /** Set while values are pushed into the widgets, so their change listeners do not emit events. */
   private var isApplying = false
 
+  /** Whether `compact` uses Material Components: [design] asks for it and the app theme supports it. */
+  private var usesMaterial = false
+
   // region Props
 
   override var mode: DatePickerMode = DatePickerMode.DATE
@@ -74,6 +81,13 @@ private constructor(
     }
 
   override var display: DatePickerDisplay = DatePickerDisplay.DEFAULT
+    set(value) {
+      if (field == value) return
+      field = value
+      rebuild()
+    }
+
+  override var design: DatePickerDesign = DatePickerDesign.DEFAULT
     set(value) {
       if (field == value) return
       field = value
@@ -101,6 +115,13 @@ private constructor(
       field = value
       applyLimits()
     }
+
+  /** UIKit ignores both limits when the minimum is after the maximum. The Android pickers would throw. */
+  private val hasValidLimits: Boolean
+    get() = (minimumDate ?: Double.NEGATIVE_INFINITY) <= (maximumDate ?: Double.POSITIVE_INFINITY)
+
+  private val lowerLimit: Double? get() = minimumDate.takeIf { hasValidLimits }
+  private val upperLimit: Double? get() = maximumDate.takeIf { hasValidLimits }
 
   override var locale: String? = null
     set(value) {
@@ -177,7 +198,7 @@ private constructor(
     set(value) {
       if (field == value) return
       field = value
-      applyTestID(container)
+      applyTestID(container, value)
     }
 
   // endregion
@@ -234,7 +255,7 @@ private constructor(
   private fun commitUserChange() {
     // TimePicker has no limits of its own, so clamp here and show the clamped value.
     val millis = calendar.timeInMillis
-    val clamped = millis.coerceIn(minimumDate?.toLong() ?: Long.MIN_VALUE, maximumDate?.toLong() ?: Long.MAX_VALUE)
+    val clamped = millis.coerceIn(lowerLimit?.toLong() ?: Long.MIN_VALUE, upperLimit?.toLong() ?: Long.MAX_VALUE)
     if (clamped != millis) calendar.timeInMillis = clamped
     syncWidgets()
     emit(DatePickerEventType.SET)
@@ -273,18 +294,26 @@ private constructor(
     timeButton = null
     steppedMinuteWheel = null
 
+    if (mode == DatePickerMode.COUNTDOWN) {
+      // An error thrown here would unmount the whole app, so the picker only stays empty.
+      Log.e("nitro-ui-date-picker", "mode=\"countdown\" is iOS only. The picker shows nothing on Android.")
+      nativeState.layoutNode.markDirty()
+      return
+    }
+    usesMaterial =
+      design == DatePickerDesign.MATERIAL && display == DatePickerDisplay.COMPACT && MaterialPickers.isSupported(AndroidHost.context)
     val context = pickerContext(AndroidHost.context, spinner = display == DatePickerDisplay.SPINNER)
     // Compact shows the date and time buttons side by side, the embedded pickers are stacked.
     container.orientation = if (display == DatePickerDisplay.COMPACT) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
     if (display == DatePickerDisplay.COMPACT) {
       if (showsDate) {
-        dateButton = Button(context).also { button ->
+        dateButton = compactButton(context).also { button ->
           button.setOnClickListener { openDateDialog() }
           container.addView(button, wrapContent())
         }
       }
       if (showsTime) {
-        timeButton = Button(context).also { button ->
+        timeButton = compactButton(context).also { button ->
           button.setOnClickListener { openTimeDialog() }
           val params = wrapContent()
           if (showsDate) params.marginStart = (8 * context.resources.displayMetrics.density).toInt()
@@ -323,13 +352,16 @@ private constructor(
     nativeState.layoutNode.markDirty()
   }
 
+  private fun compactButton(context: Context): Button =
+    if (usesMaterial) MaterialButton(context, null, com.google.android.material.R.attr.materialButtonTonalStyle) else Button(context)
+
   private fun applyLimits() {
     val picker = datePicker ?: return
     // Reset first so that a new minimum above the old maximum (or the reverse) is accepted.
     picker.minDate = DEFAULT_MIN_DATE
     picker.maxDate = DEFAULT_MAX_DATE
-    maximumDate?.let { picker.maxDate = toDeviceTimeZone(it) }
-    minimumDate?.let { picker.minDate = toDeviceTimeZone(it) }
+    upperLimit?.let { picker.maxDate = toDeviceTimeZone(it) }
+    lowerLimit?.let { picker.minDate = toDeviceTimeZone(it) }
   }
 
   private fun applyTimeZone() {
@@ -387,26 +419,6 @@ private constructor(
   private fun argb(rgba: Double): Int {
     val value = rgba.toLong()
     return Color.argb((value and 0xFF).toInt(), (value shr 24 and 0xFF).toInt(), (value shr 16 and 0xFF).toInt(), (value shr 8 and 0xFF).toInt())
-  }
-
-  /**
-   * Lets UI Automator (Maestro, Appium) find the view by resource id. The view's tag is not an option: NitroUI keeps
-   * its [ViewState] there.
-   *
-   * This replaces the view's accessibility delegate. Neither NitroUI 0.6 nor the framework sets one on these views; if
-   * that changes, this must wrap the existing delegate instead.
-   */
-  private fun applyTestID(view: View) {
-    val id = testID
-    view.accessibilityDelegate =
-      if (id == null) null
-      else
-        object : View.AccessibilityDelegate() {
-          override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
-            super.onInitializeAccessibilityNodeInfo(host, info)
-            info.viewIdResourceName = id
-          }
-        }
   }
 
   /**
@@ -509,6 +521,7 @@ private constructor(
   private fun openDateDialog() {
     // An accessibility service can click a disabled button.
     if (disabled) return
+    if (usesMaterial) return openMaterialDateDialog()
     val context = dialogContext()
     var handled = false
     val dialog =
@@ -523,10 +536,10 @@ private constructor(
         calendar[Calendar.MONTH],
         calendar[Calendar.DAY_OF_MONTH],
       )
-    maximumDate?.let { dialog.datePicker.maxDate = toDeviceTimeZone(it) }
-    minimumDate?.let { dialog.datePicker.minDate = toDeviceTimeZone(it) }
+    upperLimit?.let { dialog.datePicker.maxDate = toDeviceTimeZone(it) }
+    lowerLimit?.let { dialog.datePicker.minDate = toDeviceTimeZone(it) }
     applyFirstDayOfWeek(dialog.datePicker)
-    applyTestID(dialog.datePicker)
+    applyTestID(dialog.datePicker, testID)
     // React Native's picker sets the tag here too, for Espresso and Detox.
     dialog.datePicker.tag = testID
     show(dialog, isHandled = { handled })
@@ -535,6 +548,7 @@ private constructor(
   private fun openTimeDialog() {
     // An accessibility service can click a disabled button.
     if (disabled) return
+    if (usesMaterial) return openMaterialTimeDialog()
     val context = dialogContext()
     var handled = false
     val dialog =
@@ -550,6 +564,49 @@ private constructor(
         uses24Hour(context),
       )
     show(dialog, isHandled = { handled })
+  }
+
+  private fun openMaterialDateDialog() {
+    val selected = MaterialPickers.utcDay(calendar)
+    val builder = MaterialDatePicker.Builder.datePicker().setSelection(selected)
+    builder.setCalendarConstraints(
+      MaterialPickers.constraints(lowerLimit?.let(::utcDay), upperLimit?.let(::utcDay), selected, firstDayOfWeek)
+    )
+    title?.let { builder.setTitleText(it) }
+    positiveButton?.label?.let { builder.setPositiveButtonText(it) }
+    negativeButton?.label?.let { builder.setNegativeButtonText(it) }
+    val picker = builder.build()
+    var handled = false
+    picker.addOnPositiveButtonClickListener { utcDay ->
+      handled = true
+      val day = MaterialPickers.fromUtcDay(utcDay)
+      onDatePicked(day[Calendar.YEAR], day[Calendar.MONTH], day[Calendar.DAY_OF_MONTH])
+    }
+    picker.addOnDismissListener { if (!handled) emit(DatePickerEventType.DISMISSED) }
+    MaterialPickers.show(picker, testID)
+  }
+
+  /** The day of [millis] in the picker's time zone, as the Material pickers count days. */
+  private fun utcDay(millis: Double): Long =
+    MaterialPickers.utcDay(Calendar.getInstance(calendar.timeZone).apply { timeInMillis = millis.toLong() })
+
+  private fun openMaterialTimeDialog() {
+    val builder =
+      MaterialTimePicker.Builder()
+        .setTimeFormat(if (uses24Hour(AndroidHost.activity)) TimeFormat.CLOCK_24H else TimeFormat.CLOCK_12H)
+        .setHour(calendar[Calendar.HOUR_OF_DAY])
+        .setMinute(calendar[Calendar.MINUTE])
+    title?.let { builder.setTitleText(it) }
+    positiveButton?.label?.let { builder.setPositiveButtonText(it) }
+    negativeButton?.label?.let { builder.setNegativeButtonText(it) }
+    val picker = builder.build()
+    var handled = false
+    picker.addOnPositiveButtonClickListener {
+      handled = true
+      onTimePicked(picker.hour, picker.minute)
+    }
+    picker.addOnDismissListener { if (!handled) emit(DatePickerEventType.DISMISSED) }
+    MaterialPickers.show(picker, testID)
   }
 
   /** Applies the title and buttons, shows the dialog and emits its events. [isHandled] tells if a value was picked. */
@@ -590,7 +647,8 @@ private constructor(
     val themed =
       when {
         spinner -> ContextThemeWrapper(base, if (dark) android.R.style.Theme_Holo_NoActionBar else android.R.style.Theme_Holo_Light_NoActionBar)
-        themeVariant == null -> ContextThemeWrapper(base, base.theme)
+        // The Material widgets need the app's theme.
+        themeVariant == null || usesMaterial -> ContextThemeWrapper(base, base.theme)
         else -> ContextThemeWrapper(base, if (dark) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light)
       }
     locale?.let { tag ->
@@ -619,7 +677,7 @@ private constructor(
     }
 
     /** Measures the widgets with Android's own measure pass, converted between points and pixels. */
-    private fun measure(view: View): LayoutNode.Measure =
+    internal fun measure(view: View): LayoutNode.Measure =
       LayoutNode.Measure { width, widthMode, height, heightMode ->
         val metrics = view.resources.displayMetrics
         val density = metrics.density

@@ -46,6 +46,11 @@ namespace margelo::nitro::datepicker {
           static const auto instance_DATETIME = jni::make_global(clazz->getStaticFieldValue(field_DATETIME));
           return instance_DATETIME;
         }
+        case 3: {
+          static const auto field_COUNTDOWN = clazz->getStaticField<JDatePickerMode>("COUNTDOWN");
+          static const auto instance_COUNTDOWN = jni::make_global(clazz->getStaticFieldValue(field_COUNTDOWN));
+          return instance_COUNTDOWN;
+        }
         default: [[unlikely]]
           throw std::invalid_argument("Invalid DatePickerMode value: " + std::to_string(value));
       }

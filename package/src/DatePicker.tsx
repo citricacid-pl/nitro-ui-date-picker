@@ -1,5 +1,7 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { Platform } from 'nitro-ui-core'
 import { processColor, registerView, viewPropsSetters, type ColorValue, type SharedViewProps } from 'nitro-ui-renderer'
+import type { DatePickerDesign } from './specs/DatePickerDesign'
 import type { DatePickerDisplay } from './specs/DatePickerDisplay'
 import type { DatePickerEventType } from './specs/DatePickerEventType'
 import type { DatePickerMode } from './specs/DatePickerMode'
@@ -11,6 +13,7 @@ import { NativeDatePickerView } from './specs/NativeDatePickerView.nitro'
 type HostProps = Omit<SharedViewProps, 'children'> & {
   mode?: DatePickerMode
   display?: DatePickerDisplay
+  design?: DatePickerDesign
   value: number
   minimumDate?: number
   maximumDate?: number
@@ -41,6 +44,7 @@ const DatePickerHost = registerView('NitroDatePicker', () => new NativeDatePicke
   ...viewPropsSetters,
   mode: (view, mode) => { view.mode = mode ?? 'date' },
   display: (view, display) => { view.display = display ?? 'default' },
+  design: (view, design) => { view.design = design ?? 'default' },
   value: (view, value) => { view.value = value },
   minimumDate: (view, date) => { view.minimumDate = date },
   maximumDate: (view, date) => { view.maximumDate = date },
@@ -84,7 +88,10 @@ export interface DatePickerButton {
 
 /** Props for {@link DatePicker}, modeled on `@react-native-community/datetimepicker`. */
 export interface DatePickerProps extends Omit<SharedViewProps, 'children'> {
-  /** The selected date. The picker is controlled: update it in `onChange`. */
+  /**
+   * The selected date. The picker is controlled: update it in `onChange`. In `countdown` mode the hours and minutes of
+   * this date are the duration.
+   */
   value: Date
   /**
    * Called when the user picks a date (`event.type` is `'set'`), closes the `compact` picker (`'dismissed'`) or presses
@@ -102,10 +109,19 @@ export interface DatePickerProps extends Omit<SharedViewProps, 'children'> {
   onDismiss?: () => void
   /** Android only: called for {@link neutralButton}. `onChange` then gets no `'neutralButtonPressed'` events. */
   onNeutralButtonPress?: () => void
-  /** Defaults to `'date'`. */
+  /**
+   * Defaults to `'date'`. `'countdown'` picks a duration of up to 23 hours and 59 minutes. It is iOS only, always shows
+   * wheels and ignores `minimumDate` and `maximumDate`.
+   */
   mode?: DatePickerMode
   /** Defaults to `'default'`, the platform's choice for the mode. */
   display?: DatePickerDisplay
+  /**
+   * Android only: `'material'` opens the Material 3 dialogs from the `compact` display, in the colors of the app's
+   * theme. The theme must inherit from a Material Components theme, as in the NitroUI template. Defaults to
+   * `'default'`, the platform dialogs.
+   */
+  design?: DatePickerDesign
   minimumDate?: Date
   maximumDate?: Date
   /** A BCP 47 identifier such as `pl-PL`. Defaults to the device locale. */
@@ -140,7 +156,7 @@ export interface DatePickerProps extends Omit<SharedViewProps, 'children'> {
   positiveButton?: DatePickerButton
   /** Android only: label and color of the `compact` dialogs' cancel button. */
   negativeButton?: DatePickerButton
-  /** Android only: adds a third button to the `compact` dialogs. It needs a label. */
+  /** Android only: adds a third button to the `compact` dialogs. It needs a label. Not in the Material 3 dialogs. */
   neutralButton?: DatePickerButton
   /** Identifies the picker in UI tests: `accessibilityIdentifier` on iOS, the resource id on Android. */
   testID?: string
@@ -189,6 +205,12 @@ export function DatePicker(props: DatePickerProps) {
   if (props.timeZoneName != null && props.timeZoneOffsetInMinutes != null) {
     throw new Error('DatePicker: `timeZoneName` and `timeZoneOffsetInMinutes` cannot be specified at the same time.')
   }
+  const isUnsupportedCountdown = props.mode === 'countdown' && Platform.OS === 'android'
+  useEffect(() => {
+    if (__DEV__ && isUnsupportedCountdown) {
+      console.warn('DatePicker: `mode="countdown"` is iOS only. The picker shows nothing on Android.')
+    }
+  }, [isUnsupportedCountdown])
   const committedProps = useRef(props)
 
   useLayoutEffect(() => {

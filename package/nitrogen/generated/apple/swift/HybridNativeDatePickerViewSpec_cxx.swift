@@ -153,6 +153,15 @@ public final class HybridNativeDatePickerViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.display = display
   }
 
+  public final func getDesign() -> DatePickerDesign {
+    let value = __implementation.design
+    return value
+  }
+
+  public final func setDesign(design: DatePickerDesign) -> Void {
+    __implementation.design = design
+  }
+
   public final func getValue() -> Double {
     let value = __implementation.value
     return value

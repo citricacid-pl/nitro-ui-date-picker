@@ -16,6 +16,7 @@ public protocol HybridNativeDatePickerViewSpec_protocol: HybridNativeDatePickerV
   // Properties
   var mode: DatePickerMode { get set }
   var display: DatePickerDisplay { get set }
+  var design: DatePickerDesign { get set }
   var value: Double { get set }
   var minimumDate: Double? { get set }
   var maximumDate: Double? { get set }

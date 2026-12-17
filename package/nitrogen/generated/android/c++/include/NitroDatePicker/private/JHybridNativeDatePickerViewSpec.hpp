@@ -14,6 +14,7 @@
 #include <NitroDatePicker/private/JHybridNativeDatePickerViewSpecJavaPart.hpp>
 #include <NitroDatePicker/private/JDatePickerMode.hpp>
 #include <NitroDatePicker/private/JDatePickerDisplay.hpp>
+#include <NitroDatePicker/private/JDatePickerDesign.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -81,6 +82,8 @@ namespace margelo::nitro::datepicker {
     void setMode(const jni::local_ref<JDatePickerMode>& mode);
     jni::local_ref<JDatePickerDisplay> getDisplay();
     void setDisplay(const jni::local_ref<JDatePickerDisplay>& display);
+    jni::local_ref<JDatePickerDesign> getDesign();
+    void setDesign(const jni::local_ref<JDatePickerDesign>& design);
     jdouble getValue();
     void setValue(jdouble value);
     jni::local_ref<JOptional<jni::JDouble>> getMinimumDate();

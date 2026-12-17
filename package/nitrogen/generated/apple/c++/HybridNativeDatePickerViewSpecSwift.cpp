@@ -34,6 +34,14 @@ namespace margelo::nitro::datepicker {
     return _swiftPart.setDisplay(display);
   }
 
+  ::NitroDatePicker::DatePickerDesign HybridNativeDatePickerViewSpecSwift::getDesign() {
+    return _swiftPart.getDesign();
+  }
+
+  void HybridNativeDatePickerViewSpecSwift::setDesign(::NitroDatePicker::DatePickerDesign design) {
+    return _swiftPart.setDesign(design);
+  }
+
   double HybridNativeDatePickerViewSpecSwift::getValue() {
     return _swiftPart.getValue();
   }
@@ -206,6 +214,7 @@ namespace margelo::nitro::datepicker {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("mode", &HybridNativeDatePickerViewSpecSwift::getMode, &HybridNativeDatePickerViewSpecSwift::setMode);
       clazz.registerHybridProperty("display", &HybridNativeDatePickerViewSpecSwift::getDisplay, &HybridNativeDatePickerViewSpecSwift::setDisplay);
+      clazz.registerHybridProperty("design", &HybridNativeDatePickerViewSpecSwift::getDesign, &HybridNativeDatePickerViewSpecSwift::setDesign);
       clazz.registerHybridProperty("value", &HybridNativeDatePickerViewSpecSwift::getValue, &HybridNativeDatePickerViewSpecSwift::setValue);
       clazz.registerHybridProperty("minimumDate", &HybridNativeDatePickerViewSpecSwift::getMinimumDate, &HybridNativeDatePickerViewSpecSwift::setMinimumDate);
       clazz.registerHybridProperty("maximumDate", &HybridNativeDatePickerViewSpecSwift::getMaximumDate, &HybridNativeDatePickerViewSpecSwift::setMaximumDate);

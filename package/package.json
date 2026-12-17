@@ -52,6 +52,7 @@
   ],
   "peerDependencies": {
     "nitro-core": ">=1.0.0-alpha.0 <2.0.0",
+    "nitro-ui-core": ">=0.6.0 <1.0.0",
     "nitro-ui-renderer": ">=0.6.0 <1.0.0",
     "react": ">=19.0.0"
   },
@@ -61,6 +62,7 @@
     "@types/react-test-renderer": "19.3.1",
     "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "nitro-ui-cli": "0.6.0",
+    "nitro-ui-core": "0.6.0",
     "nitro-ui-renderer": "0.6.0",
     "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "react": "19.3.0",

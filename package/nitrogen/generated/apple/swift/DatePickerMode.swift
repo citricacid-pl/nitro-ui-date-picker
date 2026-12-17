@@ -15,6 +15,7 @@ public enum DatePickerMode: Int32, CaseIterable, Sendable, CustomStringConvertib
   case `date` = 0
   case `time` = 1
   case `datetime` = 2
+  case `countdown` = 3
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -34,6 +35,8 @@ public extension DatePickerMode {
         self = .time
       case "datetime":
         self = .datetime
+      case "countdown":
+        self = .countdown
       default:
         return nil
     }
@@ -50,6 +53,8 @@ public extension DatePickerMode {
         return "time"
       case .datetime:
         return "datetime"
+      case .countdown:
+        return "countdown"
     }
   }
 

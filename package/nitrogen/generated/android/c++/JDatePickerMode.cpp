@@ -26,6 +26,7 @@ namespace margelo::nitro {
       case hashString("date"): return 0;
       case hashString("time"): return 1;
       case hashString("datetime"): return 2;
+      case hashString("countdown"): return 3;
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum DatePickerMode - invalid value!");
     }
@@ -36,6 +37,7 @@ namespace margelo::nitro {
       case 0: return createJSIString<"date">(runtime);
       case 1: return createJSIString<"time">(runtime);
       case 2: return createJSIString<"datetime">(runtime);
+      case 3: return createJSIString<"countdown">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert DatePickerMode to JS - invalid value: " + std::to_string(value->value()) + "!");
     }
@@ -48,6 +50,7 @@ namespace margelo::nitro {
       case hashString("date"): return true;
       case hashString("time"): return true;
       case hashString("datetime"): return true;
+      case hashString("countdown"): return true;
       default: return false;
     }
   }

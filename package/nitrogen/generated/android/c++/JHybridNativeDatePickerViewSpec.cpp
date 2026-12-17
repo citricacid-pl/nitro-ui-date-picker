@@ -8,6 +8,7 @@
 #include <NitroDatePicker/private/JHybridNativeDatePickerViewSpec.hpp>
 #include <NitroDatePicker/private/JDatePickerMode.hpp>
 #include <NitroDatePicker/private/JDatePickerDisplay.hpp>
+#include <NitroDatePicker/private/JDatePickerDesign.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -37,6 +38,7 @@ namespace margelo::nitro::datepicker {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("mode", &JHybridNativeDatePickerViewSpec::getMode, &JHybridNativeDatePickerViewSpec::setMode);
       clazz.registerHybridProperty("display", &JHybridNativeDatePickerViewSpec::getDisplay, &JHybridNativeDatePickerViewSpec::setDisplay);
+      clazz.registerHybridProperty("design", &JHybridNativeDatePickerViewSpec::getDesign, &JHybridNativeDatePickerViewSpec::setDesign);
       clazz.registerHybridProperty("value", &JHybridNativeDatePickerViewSpec::getValue, &JHybridNativeDatePickerViewSpec::setValue);
       clazz.registerHybridProperty("minimumDate", &JHybridNativeDatePickerViewSpec::getMinimumDate, &JHybridNativeDatePickerViewSpec::setMinimumDate);
       clazz.registerHybridProperty("maximumDate", &JHybridNativeDatePickerViewSpec::getMaximumDate, &JHybridNativeDatePickerViewSpec::setMaximumDate);
@@ -112,6 +114,15 @@ namespace margelo::nitro::datepicker {
   void JHybridNativeDatePickerViewSpec::setDisplay(const jni::local_ref<JDatePickerDisplay>& display) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JDatePickerDisplay> /* display */)>("setDisplay");
     __method(_javaPart, CxxPart::getClass(), display);
+  }
+  jni::local_ref<JDatePickerDesign> JHybridNativeDatePickerViewSpec::getDesign() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JDatePickerDesign>()>("getDesign");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeDatePickerViewSpec::setDesign(const jni::local_ref<JDatePickerDesign>& design) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JDatePickerDesign> /* design */)>("setDesign");
+    __method(_javaPart, CxxPart::getClass(), design);
   }
   jdouble JHybridNativeDatePickerViewSpec::getValue() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getValue");
