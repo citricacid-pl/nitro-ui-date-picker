@@ -8,6 +8,7 @@
 - Android: new prop `design`. `design="material"` opens the Material 3 dialogs from `compact`.
 - Android: picking a date no longer crashes when `minimumDate` is after `maximumDate`. Both limits are then ignored, as on iOS.
 - New peer dependency `nitro-ui-core`, which every NitroUI app already has.
+- Docs: a shorter README, and a [docs folder](https://github.com/citricacid-pl/nitro-ui-date-picker/tree/main/docs) with a gallery, the props reference and a migration guide.
 
 ## 0.2.0 - 2026-12-17
 
