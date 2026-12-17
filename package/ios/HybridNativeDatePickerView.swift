@@ -29,8 +29,13 @@ final class HybridNativeDatePickerView: HybridNativeDatePickerViewSpec {
       self?.emit(.set)
       picker?.checkNaturalSize()
     }, for: .valueChanged)
-    // Sent when the popover of the compact style closes, also after a date was picked.
-    picker.addAction(UIAction { [weak self] _ in self?.emit(.dismissed) }, for: .editingDidEnd)
+    // Sent when the popover of the compact style closes, also after a date was picked. The inline style
+    // sends it too, when its time editor closes, but the picker itself stays on screen, so that is not a dismissal.
+    picker.addAction(UIAction { [weak self, weak picker] _ in
+      // The resolved style: `default` is compact in most modes.
+      guard picker?.datePickerStyle == .compact else { return }
+      self?.emit(.dismissed)
+    }, for: .editingDidEnd)
     // The measured size is kept until the node is dirty.
     picker.onNaturalSizeChanged = { [weak self] in self?.invalidateLayout() }
   }

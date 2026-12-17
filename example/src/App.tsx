@@ -23,7 +23,7 @@ function HomeScreen() {
       <Text fontSize={22} color={colorScheme === 'dark' ? 'white' : 'black'} numberOfLines={1} iosRenderer="core-text">Inline calendar</Text>
       <DatePicker
         value={date}
-        onChange={(_, date) => setDate(date)}
+        onValueChange={(_, date) => setDate(date)}
         mode="date"
         display="inline"
         locale="en-US"
@@ -57,7 +57,7 @@ function ExploreScreen() {
       <Text fontSize={22} color={colorScheme === 'dark' ? 'white' : 'black'} numberOfLines={1} iosRenderer="core-text">Delivery date</Text>
       <DatePicker
         value={delivery}
-        onChange={(_, date) => setDelivery(date)}
+        onValueChange={(_, date) => setDelivery(date)}
         mode="date"
         display="spinner"
         minimumDate={range.min}
@@ -127,7 +127,7 @@ function ModesScreen() {
         <Section title="Time, 15-minute steps, 9 AM–5 PM" value={`Time: ${time.toLocaleTimeString('en-US', timeFormat)}`}>
           <DatePicker
             value={time}
-            onChange={(_, date) => setTime(date)}
+            onValueChange={(_, date) => setTime(date)}
             mode="time"
             display="spinner"
             minuteInterval={15}
@@ -143,7 +143,7 @@ function ModesScreen() {
         >
           <DatePicker
             value={moment}
-            onChange={(_, date) => setMoment(date)}
+            onValueChange={(_, date) => setMoment(date)}
             mode="datetime"
             display="compact"
             minimumDate={limits.now}
@@ -156,7 +156,7 @@ function ModesScreen() {
         <Section title="Compact date, dark, orange accent" value={`Date: ${date.toLocaleDateString('en-US')}`}>
           <DatePicker
             value={date}
-            onChange={(_, date) => setDate(date)}
+            onValueChange={(_, date) => setDate(date)}
             mode="date"
             display="compact"
             themeVariant="dark"

@@ -73,6 +73,8 @@ export function DeliveryDate() {
 
 `DatePicker` is controlled: it shows `value` and reports the user's choice through `onValueChange` or `onChange`. Setting `value` from JavaScript never fires them. The picker sizes itself from its native content; `layout` props override that size. It also accepts NitroUI's shared view props (`layout`, `style`, `gestureRecognizers`).
 
+`onDismiss` differs between the platforms: on Android it means the dialog was closed without picking, while on iOS it follows every closed `compact` popover, also after `onValueChange`.
+
 ## Props
 
 | Prop | Type | Default | `@react-native-community/datetimepicker` |
@@ -81,7 +83,7 @@ export function DeliveryDate() {
 | `onValueChange` | `(event, date: Date) => void` | – | Same: called when the user picks a date. `event.nativeEvent` has `timestamp` and `utcOffset` (in minutes). |
 | `onDismiss` | `() => void` | – | Same: called when a `compact` picker closes. On Android only when nothing was picked, on iOS every time the popover closes. |
 | `onNeutralButtonPress` | `() => void` | – | Same: Android only. |
-| `onChange` | `(event, date: Date) => void` | – | Same: one callback for all of the above, with `event.type` `'set'`, `'dismissed'` or `'neutralButtonPressed'`. The three specific callbacks replace it for their events. |
+| `onChange` | `(event, date: Date) => void` | – | Same: one callback for all of the above, with `event.type` `'set'`, `'dismissed'` or `'neutralButtonPressed'`. RN deprecates it, so prefer the specific callbacks. The three specific callbacks replace it for their events. |
 | `mode` | `'date' \| 'time' \| 'datetime'` | `'date'` | Same values. `datetime` also works on Android here: the date part sits above the time part, or the two buttons sit side by side for `compact`. `countdown` isn't supported yet. |
 | `display` | `'default' \| 'compact' \| 'inline' \| 'spinner'` | `'default'` | Uses the iOS names on both platforms. On Android `inline` shows the calendar or clock (`calendar` / `clock` in RN), and `compact` is a button that opens the platform dialog (RN's Android `default`). |
 | `minimumDate` | `Date` | – | Same. |
@@ -141,13 +143,14 @@ const onChange = (event: DateTimePickerEvent, date?: Date) => {
 
 ```tsx
 // NitroUI
-import { DatePicker, type DateTimePickerEvent } from 'nitro-ui-date-picker'
+import { DatePicker } from 'nitro-ui-date-picker'
 
-const onChange = (event: DateTimePickerEvent, date: Date) => {
-  if (event.type === 'set') setDate(date)
-}
-
-<DatePicker value={date} onChange={onChange} display="compact" timeZoneName="Europe/Warsaw" />
+<DatePicker
+  value={date}
+  onValueChange={(_, date) => setDate(date)}
+  display="compact"
+  timeZoneName="Europe/Warsaw"
+/>
 ```
 
 What differs:
@@ -159,7 +162,7 @@ What differs:
 | `DateTimePickerAndroid.open()` / `dismiss()` | Not available. Use `display="compact"`. |
 | `display="calendar"` / `"clock"` (Android) | `display="inline"` |
 | `date` in `onChange` is `Date \| undefined` | Always a `Date` |
-| `onChange` is deprecated in favor of `onValueChange`, `onDismiss` and `onNeutralButtonPress` | All four work, and `onChange` isn't deprecated. A specific callback replaces `onChange` for its event, as in RN. |
+| `onChange` is deprecated in favor of `onValueChange`, `onDismiss` and `onNeutralButtonPress` | The same. Existing `onChange` handlers keep working, but prefer the specific callbacks in new code. Each replaces `onChange` for its event, as in RN. |
 | `title` needs `design="material"` | Works with the platform dialogs |
 | `textColor` is iOS only | Also works on Android 10+ |
 | `style` | `layout` and `style` of NitroUI |
@@ -174,7 +177,7 @@ What differs:
 + <DatePicker value={date} onValueChange={(_, date) => setDate(date)} />
 ```
 
-`onChange={(event, date) => …}` works too. It is also called when a `compact` picker closes, so check `event.type === 'set'` before you react to a new date.
+`onChange={(event, date) => …}` works too, but RN deprecates it. It is also called when a `compact` picker closes, so check `event.type === 'set'` before you react to a new date.
 
 ## Repository layout
 

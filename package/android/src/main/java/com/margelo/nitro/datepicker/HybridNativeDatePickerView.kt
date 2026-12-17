@@ -387,6 +387,9 @@ private constructor(
   /**
    * Lets UI Automator (Maestro, Appium) find the view by resource id. The view's tag is not an option: NitroUI keeps
    * its [ViewState] there.
+   *
+   * This replaces the view's accessibility delegate. Neither NitroUI 0.6 nor the framework sets one on these views; if
+   * that changes, this must wrap the existing delegate instead.
    */
   private fun applyTestID(view: View) {
     val id = testID

@@ -90,6 +90,8 @@ export interface DatePickerProps extends Omit<SharedViewProps, 'children'> {
    * Called when the user picks a date (`event.type` is `'set'`), closes the `compact` picker (`'dismissed'`) or presses
    * the Android dialog's neutral button (`'neutralButtonPressed'`). For the last two, `date` is the current value.
    *
+   * Prefer `onValueChange`, `onDismiss` and `onNeutralButtonPress`: React Native deprecates `onChange` in their favor.
+   *
    * On iOS `'dismissed'` follows every closed popover, also after a date was picked. On Android it means that the
    * dialog was closed without picking. `onValueChange`, `onDismiss` and `onNeutralButtonPress` replace it for their events.
    */
@@ -183,7 +185,8 @@ export function DatePicker(props: DatePickerProps) {
     neutralButton,
     ...rest
   } = props
-  if (props.timeZoneName !== undefined && props.timeZoneOffsetInMinutes !== undefined) {
+  // `!= null` because JavaScript callers may pass null, as in React Native.
+  if (props.timeZoneName != null && props.timeZoneOffsetInMinutes != null) {
     throw new Error('DatePicker: `timeZoneName` and `timeZoneOffsetInMinutes` cannot be specified at the same time.')
   }
   const committedProps = useRef(props)
@@ -209,6 +212,8 @@ export function DatePicker(props: DatePickerProps) {
       maximumDate={maximumDate?.getTime()}
       accentColor={optionalColor(accentColor)}
       textColor={optionalColor(textColor)}
+      timeZoneName={props.timeZoneName ?? undefined}
+      timeZoneOffsetInMinutes={props.timeZoneOffsetInMinutes ?? undefined}
       positiveButton={nativeButton(positiveButton)}
       negativeButton={nativeButton(negativeButton)}
       neutralButton={nativeButton(neutralButton)}
