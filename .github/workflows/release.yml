@@ -27,15 +27,17 @@ jobs:
     name: Bump version and tag
     if: github.actor == 'citricacid-pl' && github.triggering_actor == 'citricacid-pl' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    # Holds RELEASE_DEPLOY_KEY. Only `main` can use it.
+    environment: release
     permissions:
-      contents: write
+      contents: read
       actions: read
     outputs:
       tag: ${{ steps.release.outputs.tag }}
       sha: ${{ steps.release.outputs.sha }}
     steps:
-      # A push made with GITHUB_TOKEN does not start CI, so the release builds
-      # on a commit that CI has already passed.
+      # CI on the release commit starts only after the push, so the release
+      # builds on a commit that CI has already passed.
       - name: CI passed on this commit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,7 +51,11 @@ jobs:
             echo "::error::No successful CI run for $GITHUB_SHA."
             exit 1
           fi
+      # The push to `main` below uses this key, because the rules for `main` can
+      # let deploy keys through, but not GITHUB_TOKEN.
       - uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - uses: actions/setup-node@v6
         with:
           node-version: 24
