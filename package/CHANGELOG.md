@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-17
 
 - Android: a `disabled` calendar (`inline`) no longer reacts to taps on its days.
 - New component `DateRangePicker` for a start and an end date: a calendar on iOS, the Material 3 range dialog on Android.
