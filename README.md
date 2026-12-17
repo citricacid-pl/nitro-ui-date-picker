@@ -8,22 +8,13 @@ Native date, time and date range pickers for [NitroUI](https://nitro-ui.com) app
 
 The API follows [`@react-native-community/datetimepicker`](https://github.com/react-native-datetimepicker/datetimepicker), so porting an existing React Native or Expo screen takes few changes. It's the community answer to [margelo/nitro-ui#1291](https://github.com/margelo/nitro-ui/issues/1291). It's also listed on [nitro.directory](https://nitro.directory), the community directory of NitroUI packages.
 
-| | Inline calendar | Spinner with a 30-day limit |
+| | iOS | Android |
 | --- | --- | --- |
-| iOS | <img src="docs/ios-inline.png" width="260" alt="Inline date picker on iOS"> | <img src="docs/ios-spinner.png" width="260" alt="Spinner date picker clamped to its maximum date on iOS"> |
-| Android | <img src="docs/android-inline.png" width="260" alt="Inline date picker on Android"> | <img src="docs/android-spinner.png" width="260" alt="Spinner date picker clamped to its maximum date on Android"> |
+| Inline calendar | <img src="docs/screenshots/ios/date-inline.png" width="260" alt="Inline calendar on iOS"> | <img src="docs/screenshots/android/date-inline.png" width="260" alt="Inline calendar on Android"> |
+| Wheels | <img src="docs/screenshots/ios/date-spinner.png" width="260" alt="Date wheels on iOS"> | <img src="docs/screenshots/android/date-spinner.png" width="260" alt="Date wheels on Android"> |
+| Date range | <img src="docs/screenshots/ios/range-selected.png" width="260" alt="Date range calendar on iOS"> | <img src="docs/screenshots/android/range-dialog.png" width="260" alt="Material 3 date range dialog on Android"> |
 
-The example app's **Modes** tab shows a time spinner with 15-minute steps between 9 AM and 5 PM, a compact date-and-time picker limited to the next 7 days, a dark compact picker with an orange accent, and a disabled picker:
-
-| iOS | Android |
-| --- | --- |
-| <img src="docs/ios-modes.png" width="260" alt="Time, date-and-time, compact and disabled pickers on iOS"> | <img src="docs/android-modes.png" width="260" alt="Time, date-and-time, compact and disabled pickers on Android"> |
-
-`DateRangePicker` is a calendar on iOS and the Material 3 range dialog on Android:
-
-| iOS | Android |
-| --- | --- |
-| <img src="docs/ios-range.png" width="260" alt="Date range calendar on iOS"> | <img src="docs/android-range.png" width="260" alt="Material 3 date range dialog on Android"> |
+The [gallery](docs/gallery.md) shows every mode and display style, light and dark.
 
 ## Platform status
 
@@ -59,31 +50,27 @@ Peer dependencies: `nitro-ui-renderer` and `nitro-ui-core` 0.6+ (both in every N
 
 ```tsx
 import { useState } from 'react'
-import { Text, View } from 'nitro-ui-renderer'
 import { DatePicker } from 'nitro-ui-date-picker'
 
 export function DeliveryDate() {
   const [date, setDate] = useState(() => new Date())
   return (
-    <View layout={{ padding: 16 }}>
-      <DatePicker
-        value={date}
-        onValueChange={(_, date) => setDate(date)}
-        mode="date"
-        display="inline"
-        minimumDate={new Date()}
-        locale="en-US"
-        layout={{ alignSelf: 'stretch' }}
-      />
-      <Text>{date.toDateString()}</Text>
-    </View>
+    <DatePicker
+      value={date}
+      onValueChange={(_, date) => setDate(date)}
+      mode="date"
+      display="inline"
+      minimumDate={new Date()}
+      layout={{ alignSelf: 'stretch' }}
+    />
   )
 }
 ```
 
-`DatePicker` is controlled: it shows `value` and reports the user's choice through `onValueChange` or `onChange`. Setting `value` from JavaScript never fires them. The picker sizes itself from its native content; `layout` props override that size. It also accepts NitroUI's shared view props (`layout`, `style`, `gestureRecognizers`).
+- `mode`: `date`, `time`, `datetime` or, on iOS, `countdown`.
+- `display`: `inline` (calendar or clock), `spinner` (wheels) or `compact` (a button that opens a popover on iOS and a dialog on Android).
 
-`onDismiss` differs between the platforms: on Android it means the dialog was closed without picking, while on iOS it follows every closed `compact` popover, also after `onValueChange`.
+The picker is controlled: it shows `value` and reports the user's choice. All props are in the [props reference](docs/props.md).
 
 ### Date range
 
@@ -105,201 +92,44 @@ export function Stay() {
 }
 ```
 
-On iOS it's a calendar: the first tap picks the start, the second one the end. A tap before the start, or after the range is complete, starts a new range. On Android it's a button that opens the Material 3 range dialog. `onChange` is called once both dates are picked. See [its props](#daterangepicker-props).
+On iOS it's a calendar: the first tap picks the start, the second one the end. A tap before the start, or after the range is complete, starts a new range. On Android it's a button that opens the Material 3 range dialog. `onChange` is called once both dates are picked.
 
 ### Material 3 on Android
 
 The `compact` dialogs are the platform's by default. With `design="material"` they are the Material 3 pickers, in the colors of your app's theme:
 
 ```tsx
-<DatePicker value={date} onValueChange={(_, date) => setDate(date)} mode="datetime" display="compact" design="material" />
+<DatePicker value={date} onValueChange={(_, date) => setDate(date)} display="compact" design="material" />
 ```
 
-<img src="docs/android-material.png" width="260" alt="Material 3 date dialog on Android">
-
-These dialogs and `DateRangePicker` need an app theme that inherits from a Material Components theme, such as `Theme.Material3.DayNight.NoActionBar` in the NitroUI template. With another theme `design="material"` falls back to the platform dialogs, and `DateRangePicker` doesn't open; both log a warning. They add no dependency: NitroUI 0.6 itself ships Material Components.
+They and `DateRangePicker` need an app theme that inherits from a Material Components theme, as in the NitroUI template ([details](docs/props.md#behavior)). They add no dependency: NitroUI 0.6 itself ships Material Components.
 
 ### Countdown on iOS
 
-`mode="countdown"` picks a duration of 1 minute to 23 hours and 59 minutes. As in React Native, the hours and minutes of `value` are the duration:
+`mode="countdown"` picks a duration. As in React Native, the hours and minutes of `value` are the duration:
 
 ```tsx
 const [timer, setTimer] = useState(() => new Date(2026, 0, 1, 1, 30)) // 1 h 30 min
 
 <DatePicker value={timer} onValueChange={(_, date) => setTimer(date)} mode="countdown" minuteInterval={5} />
-<Text>{`${timer.getHours()} h ${timer.getMinutes()} min`}</Text>
 ```
 
-It always shows wheels and ignores `minimumDate` and `maximumDate`. On Android the picker stays empty and logs a warning.
+## Documentation
 
-## Props
-
-| Prop | Type | Default | `@react-native-community/datetimepicker` |
-| --- | --- | --- | --- |
-| `value` | `Date` | required | Same. |
-| `onValueChange` | `(event, date: Date) => void` | – | Same: called when the user picks a date. `event.nativeEvent` has `timestamp` and `utcOffset` (in minutes). |
-| `onDismiss` | `() => void` | – | Same: called when a `compact` picker closes. On Android only when nothing was picked, on iOS every time the popover closes. |
-| `onNeutralButtonPress` | `() => void` | – | Same: Android only. |
-| `onChange` | `(event, date: Date) => void` | – | Same: one callback for all of the above, with `event.type` `'set'`, `'dismissed'` or `'neutralButtonPressed'`. RN deprecates it, so prefer the specific callbacks. The three specific callbacks replace it for their events. |
-| `mode` | `'date' \| 'time' \| 'datetime' \| 'countdown'` | `'date'` | Same values. `datetime` also works on Android here: the date part sits above the time part, or the two buttons sit side by side for `compact`. `countdown` is iOS only, as in RN. |
-| `display` | `'default' \| 'compact' \| 'inline' \| 'spinner'` | `'default'` | Uses the iOS names on both platforms. On Android `inline` shows the calendar or clock (`calendar` / `clock` in RN), and `compact` is a button that opens the platform dialog (RN's Android `default`). |
-| `design` | `'default' \| 'material'` | `'default'` | Same: Android only. Here it applies to the `compact` dialogs. |
-| `minimumDate` | `Date` | – | Same. |
-| `maximumDate` | `Date` | – | Same. |
-| `locale` | `string` (BCP 47, e.g. `'pl-PL'`) | device locale | iOS-only in RN; here on both platforms. |
-| `minuteInterval` | `number` (1–30, a divisor of 60) | `1` | iOS-only in RN; here on both platforms. On Android the spinner shows only these minutes, and minutes picked on the clock are rounded to the nearest step. |
-| `disabled` | `boolean` | `false` | Same. |
-| `is24Hour` | `boolean` | device setting | Same: Android only. iOS takes the clock format from the locale. |
-| `themeVariant` | `'light' \| 'dark'` | app appearance | iOS-only in RN; here on both platforms. On iOS the popover of `compact` follows the app's appearance. |
-| `accentColor` | `ColorValue` | system tint | Same: iOS only. On Android the pickers use the platform theme's accent color. |
-| `textColor` | `ColorValue` | platform color | Text color of `spinner`. iOS-only in RN; here also on Android 10+. |
-| `timeZoneName` | `string` (IANA, e.g. `'Europe/Warsaw'`) | device time zone | Same. |
-| `timeZoneOffsetInMinutes` | `number` | – | Same. Prefer `timeZoneName`, which follows daylight saving time. Passing both throws, as in RN. |
-| `firstDayOfWeek` | `0`–`6` (0 is Sunday) | from the locale | Same: Android only. |
-| `positiveButton`, `negativeButton`, `neutralButton` | `{ label?: string, textColor?: ColorValue }` | platform buttons, no neutral one | Same: Android only, in the `compact` dialogs. The Material 3 dialogs use only the labels, and have no neutral button. |
-| `title` | `string` | – | Android only, in the `compact` dialogs. |
-| `testID` | `string` | – | `accessibilityIdentifier` on iOS. On Android the resource id, also in the date dialog and the Material 3 dialogs. |
-| `layout`, `style`, … | NitroUI shared view props | – | Replace RN's `style`. |
-
-Not supported from the RN API: the imperative `DateTimePickerAndroid`, `initialInputMode` and `fullscreen`. See [Migrating](#migrating).
-
-### `DateRangePicker` props
-
-Dates count as days in the device's time zone; their time is ignored.
-
-| Prop | Type | Default | |
-| --- | --- | --- | --- |
-| `startDate`, `endDate` | `Date \| null` | – | The selected range, both days included. They can be the same day. |
-| `onChange` | `({ startDate: Date, endDate: Date }) => void` | – | Called when the user has picked both dates. Each is the start of its day. |
-| `onDismiss` | `() => void` | – | Android only: called when the dialog closes without a new range. |
-| `minimumDate`, `maximumDate` | `Date` | – | The first and the last day that can be picked. |
-| `locale` | `string` (BCP 47) | device locale | On Android only for the button. |
-| `disabled` | `boolean` | `false` | |
-| `firstDayOfWeek` | `0`–`6` (0 is Sunday) | from the locale | |
-| `themeVariant`, `accentColor` | as in `DatePicker` | | iOS only. `accentColor` tints the arrows and today's date, not the selected days. On Android the app theme applies. |
-| `title` | `string` | Material's title | Android only. |
-| `positiveButton` | `{ label?: string }` | Material's label | Android only: the dialog's save button. The full-screen dialog closes with an icon, so there is no `negativeButton`. |
-| `testID` | `string` | – | As in `DatePicker`. |
-| `layout`, `style`, … | NitroUI shared view props | – | |
-
-### iOS display styles
-
-| `display` | `UIDatePickerStyle` |
-| --- | --- |
-| `default` | `.automatic` |
-| `compact` | `.compact` |
-| `inline` | `.inline` |
-| `spinner` | `.wheels` |
-
-### Android display styles
-
-| `display` | Android widget |
-| --- | --- |
-| `default`, `inline` | Embedded `DatePicker` (calendar) and `TimePicker` (clock) |
-| `spinner` | The same widgets in spinner mode (Holo theme) |
-| `compact` | A button with the formatted value that opens `DatePickerDialog` / `TimePickerDialog`. The dialogs use the platform's light or dark theme, not the app's Material Components theme. With `design="material"` it opens the Material 3 pickers, which follow the app's theme and the device's language; `themeVariant` has no effect there, and `locale` only on the button. |
+- [Gallery](docs/gallery.md): every mode and display style on both platforms
+- [Props](docs/props.md): the full reference
+- [Migrating](docs/migrating.md): from `@react-native-community/datetimepicker` or Expo, with the code before and after
+- [Development](docs/development.md): building, tests and Storybook with stories for every mode
 
 ## Migrating
 
 ### From `@react-native-community/datetimepicker`
 
-Most props keep their names and meaning. This is the same screen before and after:
-
-```tsx
-// React Native
-import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker'
-
-const onChange = (event: DateTimePickerEvent, date?: Date) => {
-  setShow(false)
-  if (event.type === 'set' && date) setDate(date)
-}
-
-<Button title={date.toDateString()} onPress={() => setShow(true)} />
-{show && <DateTimePicker value={date} onChange={onChange} timeZoneName="Europe/Warsaw" />}
-```
-
-```tsx
-// NitroUI
-import { DatePicker } from 'nitro-ui-date-picker'
-
-<DatePicker
-  value={date}
-  onValueChange={(_, date) => setDate(date)}
-  display="compact"
-  timeZoneName="Europe/Warsaw"
-/>
-```
-
-What differs:
-
-| React Native | Here |
-| --- | --- |
-| Default export `DateTimePicker` | Named export `DatePicker`. The event types keep their names: `DateTimePickerEvent` and `DateTimePickerChangeEvent`. |
-| On Android, rendering the component opens a dialog | The picker is a view on both platforms. Use `display="compact"` for a button that opens the dialog, and drop the `show` state. |
-| `DateTimePickerAndroid.open()` / `dismiss()` | Not available. Use `display="compact"`. |
-| `display="calendar"` / `"clock"` (Android) | `display="inline"` |
-| `date` in `onChange` is `Date \| undefined` | Always a `Date` |
-| `onChange` is deprecated in favor of `onValueChange`, `onDismiss` and `onNeutralButtonPress` | The same. Existing `onChange` handlers keep working, but prefer the specific callbacks in new code. Each replaces `onChange` for its event, as in RN. |
-| `title` needs `design="material"` | Works with the platform dialogs |
-| `textColor` is iOS only | Also works on Android 10+ |
-| `style` | `layout` and `style` of NitroUI |
-| `initialInputMode`, `fullscreen`, `startOnYearSelection`, `onError` | Not supported |
+Most props keep their names and meaning. The picker is a view on both platforms, so on Android use `display="compact"` in place of the dialog that opens on render. The [migration guide](docs/migrating.md) goes step by step.
 
 ### From 0.1 to 0.2
 
-`onChange` now receives the event first, as in React Native. Passing a state setter directly no longer works:
-
-```diff
-- <DatePicker value={date} onChange={setDate} />
-+ <DatePicker value={date} onValueChange={(_, date) => setDate(date)} />
-```
-
-`onChange={(event, date) => …}` works too, but RN deprecates it. It is also called when a `compact` picker closes, so check `event.type === 'set'` before you react to a new date.
-
-## Repository layout
-
-```
-package/   the library (npm package nitro-ui-date-picker)
-  src/       TypeScript: the Nitro spec and the React component
-  ios/       Swift implementation (UIDatePicker)
-  android/   Kotlin implementation
-  nitrogen/  bindings generated by Nitrogen (`bun run specs`)
-example/   a NitroUI app with screens of pickers, using ../package
-docs/      screenshots
-.github/   CI: typecheck, unit tests, generated bindings up to date, package contents, E2E tests
-```
-
-## Development
-
-```sh
-cd package && bun install && bun run specs && bun run typecheck && bun run test
-cd ../example && bun install
-bun run start          # dev server, then press i
-# or, without a dev server:
-bun run ios --device <UDID> --release
-```
-
-After changing the spec in `package/src/specs/`, run `bun run specs` in `package/` and `bun run nitro-ui prepare` in `example/`.
-
-### Tests
-
-- **Unit tests** of the JavaScript layer are in `package/test/` and run with `bun run test`.
-- **E2E tests** are [Maestro](https://maestro.dev) flows in `example/e2e/`. They drive the example app's **Tests** tab, where the dates are fixed. Install a Release build on a simulator or an emulator (a Debug build needs the dev server), then run them in `example/`:
-
-  ```sh
-  bun run ios --device <UDID> --release   # or: bun run android --device <serial> --release
-  maestro --device <UDID or serial> test e2e
-  ```
-
-CI runs the unit tests and the Android E2E tests on every pull request. The iOS E2E tests run on `main`, so a release needs them to pass too, or on any branch when you start the CI workflow by hand.
-
-## Releasing
-
-1. Describe the changes under a `## Unreleased` heading in [CHANGELOG.md](package/CHANGELOG.md) and merge them into `main`.
-2. Wait for CI to pass and review what has changed since the last release tag.
-3. In **Actions → Release → Run workflow**, pick `patch`, `minor` or `major`. The workflow bumps the version, commits and tags it.
-4. Approve the publish job (the `npm` environment).
-5. Approve the staged version with 2FA on npmjs.com (**Staged Packages**). It is public only after this step.
+`onChange` now receives the event first. Change `onChange={setDate}` to `onValueChange={(_, date) => setDate(date)}` ([details](docs/migrating.md#from-01-to-02)).
 
 ## Roadmap
 

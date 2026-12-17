@@ -9,3 +9,5 @@ android/local.properties
 android/**/build/
 android/**/.cxx/
 e2e-output/
+storybook-static/
+*storybook.log

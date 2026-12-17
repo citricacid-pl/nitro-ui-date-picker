@@ -1,0 +1,21 @@
+diff --git a/src/device/ui/sidebar/StoryTree.tsx b/src/device/ui/sidebar/StoryTree.tsx
+index 75a038e7359ba377d1c2ed9f329c14812b8568b5..846079c27182395d748e7268a4376cc2504e5e5a 100644
+--- a/src/device/ui/sidebar/StoryTree.tsx
++++ b/src/device/ui/sidebar/StoryTree.tsx
+@@ -1,6 +1,6 @@
+ /// <reference path="../../virtual.d.ts" />
+ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+-import { createListDataSource, List, Text, TextInput, View, type ListRenderers, type TextInputRef } from 'nitro-ui-renderer'
++import { List, ListDataSource, Text, TextInput, View, type ListRenderers, type TextInputRef } from 'nitro-ui-renderer'
+ import { MultiSelect } from 'storybook-nitroui-controls'
+ import type { StoryId } from 'storybook/internal/types'
+ import { config } from 'virtual:storybook-nitroui/config'
+@@ -72,7 +72,7 @@ export function StoryTree({ onSelect, highlightSelection = true, bottomPadding =
+   const rowsRef = useRef(rows)
+   rowsRef.current = rows
+ 
+-  const [source] = useState(() => createListDataSource<Rows>({
++  const [source] = useState(() => new ListDataSource<Rows>({
+     isContentEqualByType: {
+       root: (a, b) => a.data.name === b.data.name && a.data.expanded === b.data.expanded,
+       branch: (a, b) => a.data.name === b.data.name && a.data.expanded === b.data.expanded && a.data.depth === b.data.depth,
