@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-17
 
 The API now matches `@react-native-community/datetimepicker` more closely.
 
