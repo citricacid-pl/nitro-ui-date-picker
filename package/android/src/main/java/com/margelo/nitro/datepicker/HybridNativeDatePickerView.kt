@@ -19,7 +19,9 @@ import android.widget.Button
 import android.widget.DatePicker
 import android.widget.LinearLayout
 import android.widget.NumberPicker
+import android.widget.ScrollView
 import android.widget.TimePicker
+import android.widget.ViewAnimator
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
@@ -542,7 +544,25 @@ private constructor(
     applyTestID(dialog.datePicker, testID)
     // React Native's picker sets the tag here too, for Espresso and Detox.
     dialog.datePicker.tag = testID
+    fillDialogWidth(dialog.datePicker)
     show(dialog, isHandled = { handled })
+  }
+
+  /**
+   * In portrait the platform's calendar and its header are only as wide as the calendar asks for. In a wider dialog that
+   * leaves a strip of background beside them, so stretch them. Other layouts (landscape, spinners) are left alone.
+   */
+  private fun fillDialogWidth(picker: DatePicker) {
+    val content = picker.getChildAt(0) as? LinearLayout ?: return
+    if (content.orientation != LinearLayout.VERTICAL) return
+    val scrollView = (0 until content.childCount).firstNotNullOfOrNull { content.getChildAt(it) as? ScrollView } ?: return
+    // Switches between the calendar and the list of years.
+    val animator = scrollView.getChildAt(0) as? ViewAnimator ?: return
+    for (view in listOfNotNull(content, scrollView, animator.getChildAt(0))) {
+      val params = view.layoutParams ?: continue
+      params.width = ViewGroup.LayoutParams.MATCH_PARENT
+      view.layoutParams = params
+    }
   }
 
   private fun openTimeDialog() {
