@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 - 2026-12-30
 
 - Android: the date dialog of `compact` fills its whole width in portrait. Before, a strip of background could show on the right, beside the header.
 
