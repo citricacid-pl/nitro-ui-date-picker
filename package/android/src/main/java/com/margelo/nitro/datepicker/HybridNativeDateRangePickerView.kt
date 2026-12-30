@@ -85,7 +85,6 @@ private constructor(
   // Declared after the properties: Kotlin runs initializers in order, and rebuild() reads them.
   init {
     nativeState.bind(this)
-    container.onAttached = { nativeState.invalidateLayout() }
     // The button reads the text size when it is created, so a new font scale needs a new one.
     container.onTextSizeChanged = {
       rebuild()
