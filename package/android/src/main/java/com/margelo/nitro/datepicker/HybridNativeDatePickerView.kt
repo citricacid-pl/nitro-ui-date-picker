@@ -206,8 +206,6 @@ private constructor(
   // Declared after the properties: Kotlin runs initializers in order, and rebuild() reads them.
   init {
     nativeState.bind(this)
-    // The calendar can only be measured and laid out once it is in a window (see PickerContainer).
-    container.onAttached = { nativeState.invalidateLayout() }
     // The widgets read the text size when they are created, so a new font scale needs new widgets.
     container.onTextSizeChanged = {
       rebuild()
@@ -706,15 +704,8 @@ private constructor(
   }
 }
 
-/**
- * Hosts the framework pickers.
- *
- * NitroUI lays views out before they are attached to a window. The framework calendar (`DayPickerView`) creates its
- * month pages only when attached, and its `onLayout` throws a NullPointerException without them. So children are not
- * laid out while detached, and attaching asks for a new layout pass, which also measures the calendar at full size.
- */
+/** Hosts the framework pickers and reports a new font scale, which they would not pick up themselves. */
 internal class PickerContainer(context: Context) : LinearLayout(context) {
-  var onAttached: (() -> Unit)? = null
   var onTextSizeChanged: (() -> Unit)? = null
   private var fontScale = context.resources.configuration.fontScale
 
@@ -723,17 +714,6 @@ internal class PickerContainer(context: Context) : LinearLayout(context) {
     if (newConfig.fontScale == fontScale) return
     fontScale = newConfig.fontScale
     onTextSizeChanged?.invoke()
-  }
-
-  override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-    if (!isAttachedToWindow) return
-    super.onLayout(changed, l, t, r, b)
-  }
-
-  override fun onAttachedToWindow() {
-    super.onAttachedToWindow()
-    onAttached?.invoke()
-    requestLayout()
   }
 }
 

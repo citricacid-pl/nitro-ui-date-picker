@@ -48,7 +48,7 @@ bun run storybook:ios        # or: bun run storybook:android
 
 The first run builds the app, which takes several minutes. Then pick a story on the device or in the browser at http://localhost:6006, and change its props in **Controls**.
 
-- storybook-nitroui 0.6 is made for NitroUI 0.4. The `overrides` in `example/package.json` make it use the example's NitroUI 0.6, and the patch in `example/patches/` adapts it to one renamed API. Change the overrides together with the other NitroUI versions, and remove both once storybook-nitroui supports the same version.
+- storybook-nitroui 0.6 is made for NitroUI 0.4. The `overrides` in `example/package.json` make it use the example's NitroUI 0.8, and its patch in `example/patches/` adapts it to one renamed API. Change the overrides together with the other NitroUI versions, and remove both once storybook-nitroui supports the same version.
 - `bunx nitro-storybook test` in `example/` renders every story on the running device and reports errors.
 - To update the [gallery](gallery.md), take new screenshots of the stories into `docs/screenshots/`.
 - Its native views are linked into the example app. Its JavaScript loads only from `.storybook/index.tsx`, so it isn't in the app's own bundle. The published package contains none of it.

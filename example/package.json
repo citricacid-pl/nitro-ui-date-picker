@@ -16,15 +16,15 @@
     "storybook:android": "nitro-storybook android"
   },
   "dependencies": {
-    "nitro-ui-core": "0.6.0",
-    "nitro-ui-renderer": "0.6.0",
-    "nitro-ui-navigation": "0.6.0",
-    "nitro-ui-glass": "0.6.0",
-    "nitro-links": "0.6.0",
-    "nitro-ui-cli": "0.6.0",
+    "nitro-ui-core": "0.8.0",
+    "nitro-ui-renderer": "0.8.0",
+    "nitro-ui-navigation": "0.8.0",
+    "nitro-ui-glass": "0.8.0",
+    "nitro-links": "0.8.0",
+    "nitro-ui-cli": "0.8.0",
     "react": "19.3.0",
     "nitro-ui-date-picker": "file:../package",
-    "nitro-mmkv": "0.6.0",
+    "nitro-mmkv": "0.8.0",
     "storybook-nitroui-containers": "0.6.0",
     "storybook-nitroui-controls": "0.6.0"
   },
@@ -35,16 +35,18 @@
     "typescript": "7.0.2"
   },
   "overrides": {
-    "nitro-mmkv": "0.6.0",
-    "nitro-networking": "0.6.0",
-    "nitro-ui-bundler": "0.6.0",
-    "nitro-ui-core": "0.6.0",
-    "nitro-ui-dev": "0.6.0",
-    "nitro-ui-glass": "0.6.0",
-    "nitro-ui-navigation": "0.6.0",
-    "nitro-ui-renderer": "0.6.0"
+    "nitro-mmkv": "0.8.0",
+    "nitro-networking": "0.8.0",
+    "nitro-ui-bundler": "0.8.0",
+    "nitro-ui-core": "0.8.0",
+    "nitro-ui-dev": "0.8.0",
+    "nitro-ui-glass": "0.8.0",
+    "nitro-ui-navigation": "0.8.0",
+    "nitro-ui-renderer": "0.8.0"
   },
   "patchedDependencies": {
-    "storybook-nitroui@0.6.0": "patches/storybook-nitroui@0.6.0.patch"
+    "storybook-nitroui@0.6.0": "patches/storybook-nitroui@0.6.0.patch",
+    "nitro-ui-renderer@0.8.0": "patches/nitro-ui-renderer@0.8.0.patch",
+    "nitro-ui-navigation@0.8.0": "patches/nitro-ui-navigation@0.8.0.patch"
   }
 }
